@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Parchea XenonZa v5.8.0 para que acepte cualquier llave (por ejemplo "1")
+sin caducidad y sin errores.
+
+XenonZa (com.xenonza.app, build 135) es una app ObjC para Free Fire con
+licencia en servidor (api.xenonza.site) y mods descargados desde ese servidor.
+La llave se valida en `-[LoginVC loginPressed]` -> `+[ServerAPI authKey:...]`
+y el resultado lo pinta `___23-[LoginVC loginPressed]_block_invoke_2`.
+
+Este parche no toca la red ni la interfaz: cambia unas pocas instrucciones
+para que:
+
+  * el bloque de resultado del login dé siempre "éxito" (el fallo se decide
+    por el primer argumento, un indicador de error que se guarda en la
+    captura del bloque; se pone a cero). El camino de éxito ya existente
+    guarda `UserKey`, `LicenseValid = YES` e `isLoggedIn = YES` y llama a
+    `enterApp`;
+  * `LiveSession` responda siempre "tiene llave / válida / con lease /
+    características desbloqueadas" (valid, hasKey, leaseActive,
+    serverValidated, canUnlockFeatures, isFeatureLicensed:);
+  * no quede bloqueada por un rechazo del servidor: serverRejected,
+    serverBlocked y unreachable devuelven NO;
+  * `clearSession` no borre nada y `-[AppDelegate sessionExpired:]` no haga
+    nada (así una revalidación que el servidor rechace no devuelve a la
+    pantalla de llave);
+  * la caducidad no se muestre como vencida: remainingSeconds devuelve
+    0x7FFFFFFF y daysLeft 9999.
+
+Uso: python3 tools/crack/patch_xenonza.py XenonZa.ipa salida.ipa
+"""
+
+import os
+import struct
+import sys
+import zipfile
+
+TEXT_BIAS = 0x100000000
+BIN_NAME = "Payload/XenonZa.app/XenonZa"
+
+RET = 0xD65F03C0
+YES = [0x52800020, 0xD65F03C0]   # mov w0, #1 ; ret
+NO = [0x52800000, 0xD65F03C0]    # mov w0, #0 ; ret
+FOREVER = [0x529FFFE0, 0x72AFFFE0, 0xD65F03C0]  # mov w0, #0xffff ; movk w0, #0x7fff, lsl 16 ; ret
+DAYS = [0x5284E1E0, 0xD65F03C0]  # mov w0, #9999 ; ret
+
+# dirección -> (palabras nuevas, palabras originales esperadas o None)
+PATCHES = {
+    0x100120914: ([0xAA1F03F3], [0xAA0103F3]),      # mov x19, x1 -> mov x19, xzr (login siempre OK)
+    0x100018984: (YES, [0xA9BE4FF4]),               # -[LiveSession canUnlockFeatures]
+    0x100018A40: (YES, [0xA9BC5FF8]),               # -[LiveSession isFeatureLicensed:]
+    0x10001AB04: (YES, None),                       # -[LiveSession valid]
+    0x10001AAF4: (YES, None),                       # -[LiveSession hasKey]
+    0x10001ABA0: (YES, [0x39402C00]),               # -[LiveSession leaseActive]
+    0x10001ABC4: (YES, [0x39403000]),               # -[LiveSession serverValidated]
+    0x10001AC0C: (NO, [0x39403800]),                # -[LiveSession serverBlocked]
+    0x100018950: (NO, [0xA9BF7BFD]),                # -[LiveSession serverRejected]
+    0x10001AB14: (NO, [0x39402800]),                # -[LiveSession unreachable]
+    0x1000186CC: (FOREVER, [0x6DBC23E9]),           # -[LiveSession remainingSeconds]
+    0x100018768: (DAYS, [0xA9BF7BFD]),              # -[LiveSession daysLeft]
+    0x10001A744: ([RET], [0xD106C3FF]),             # -[LiveSession clearSession]
+    0x100136948: ([RET], None),                     # -[AppDelegate sessionExpired:]
+}
+
+
+def patch_binary(data):
+    for addr, (new, expected) in PATCHES.items():
+        off = addr - TEXT_BIAS
+        old = list(struct.unpack_from("<%dI" % len(new), data, off))
+        if expected is not None and old[:len(expected)] != expected:
+            raise SystemExit("XenonZa inesperado en %#x: %s != %s" % (
+                addr, " ".join(hex(x) for x in old), " ".join(hex(x) for x in expected)))
+        struct.pack_into("<%dI" % len(new), data, off, *new)
+        print("%#x: %s -> %s" % (addr, " ".join(hex(x) for x in old),
+                                 " ".join(hex(x) for x in new)))
+    return data
+
+
+def main():
+    if len(sys.argv) != 3:
+        raise SystemExit("uso: patch_xenonza.py entrada.ipa salida.ipa")
+    src, dst = sys.argv[1], sys.argv[2]
+    with zipfile.ZipFile(src) as zin:
+        if BIN_NAME not in zin.namelist():
+            raise SystemExit("no está %s en %s" % (BIN_NAME, src))
+        data = bytearray(zin.read(BIN_NAME))
+        data = patch_binary(data)
+        with zipfile.ZipFile(dst, "w") as zout:
+            for item in zin.infolist():
+                payload = bytes(data) if item.filename == BIN_NAME else zin.read(item.filename)
+                zi = zipfile.ZipInfo(item.filename, date_time=item.date_time)
+                zi.compress_type = item.compress_type
+                zi.external_attr = item.external_attr
+                zi.internal_attr = item.internal_attr
+                zi.create_system = item.create_system
+                zout.writestr(zi, payload)
+    print("ok: %s (%d bytes)" % (dst, os.path.getsize(dst)))
+
+
+if __name__ == "__main__":
+    main()
