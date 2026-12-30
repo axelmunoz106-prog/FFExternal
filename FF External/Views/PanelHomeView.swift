@@ -3,8 +3,8 @@
 //  FF External
 //
 //  Pantalla principal del panel: la lista "FUNÇÕES EXTERNAL" con sus 16
-//  interruptores, la cabecera INJECTOR y el pie para inyectar o abrir el
-//  modo flutuante.
+//  interruptores, la cabecera INJECTOR y el pie con el estado de la conexión
+//  con el juego.
 //
 
 import SwiftUI
@@ -88,12 +88,26 @@ struct PanelHomeView: View {
             if store.phase == .active {
                 connectedBar
             } else {
-                injectButton
+                if store.phase == .ready {
+                    Text(store.isDemo
+                         ? "Modo demo: el panel imita la conversación con la dylib."
+                         : "Abre Free Fire con el parche instalado: el panel se conecta solo.")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(PanelTheme.textSecondary)
+                        .multilineTextAlignment(.center)
+                }
+                connectButton
             }
 
-            Text("Puente con Free Fire: simulado")
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(PanelTheme.textSecondary.opacity(0.55))
+            HStack(spacing: 6) {
+                Text(store.isDemo ? "Demo local · sin juego" : "127.0.0.1:4711 · FFExternalPatch")
+                Button(store.isDemo ? "usar juego" : "probar en demo") {
+                    store.toggleDemo()
+                }
+                .foregroundStyle(PanelTheme.accent)
+            }
+            .font(.system(size: 10, weight: .medium))
+            .foregroundStyle(PanelTheme.textSecondary.opacity(0.7))
         }
         .padding(.horizontal, 18)
         .padding(.top, 12)
@@ -101,13 +115,13 @@ struct PanelHomeView: View {
         .background(PanelTheme.background)
     }
 
-    private var injectButton: some View {
+    private var connectButton: some View {
         Button {
-            Task { await store.inject() }
+            store.retry()
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "bolt.fill")
-                Text("INJETAR NO JOGO")
+                Text("CONECTAR AL JUEGO")
                     .kerning(1)
             }
             .font(.system(size: 14, weight: .heavy, design: .rounded))
@@ -134,10 +148,11 @@ struct PanelHomeView: View {
                     .font(.system(size: 11, weight: .heavy, design: .rounded))
                     .kerning(1)
                     .foregroundStyle(PanelTheme.textPrimary)
-                Text("FREE FIRE")
+                Text((store.gameName ?? "FREE FIRE").uppercased())
                     .font(.system(size: 11, weight: .bold, design: .rounded))
                     .kerning(1)
                     .foregroundStyle(PanelTheme.textSecondary)
+                    .lineLimit(1)
             }
 
             Spacer(minLength: 4)

@@ -19,6 +19,8 @@
 		<integer>1</integer>
 		<integer>2</integer>
 	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>El panel se conecta a Free Fire en tu mismo dispositivo para aplicar las funciones.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations~ipad</key>
