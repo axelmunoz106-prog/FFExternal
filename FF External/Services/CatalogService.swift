@@ -56,6 +56,11 @@ struct CatalogItem: Codable, Identifiable, Hashable {
         bundleID.lowercased().contains("max") ? "Free Fire MAX" : "Free Fire"
     }
 
+    /// En AIMBOT dice si el parche es de la variante con antena.
+    let antenna: Bool?
+
+    var needsAntenna: Bool { antenna ?? false }
+
     var isSample: Bool { sample ?? false }
 
     var sourceURL: URL? {
@@ -137,6 +142,16 @@ final class CatalogService: ObservableObject {
 
     func items(in category: CatalogCategory) -> [CatalogItem] {
         items.filter { $0.category == category }
+    }
+
+    /// Tarjetas del catálogo que corresponden al modo elegido: el juego
+    /// seleccionado y, en AIMBOT, la variante con o sin antena.
+    func items(in category: CatalogCategory, mode: GameMode) -> [CatalogItem] {
+        items.filter { item in
+            guard item.bundleID == mode.bundleID else { return false }
+            guard category == .aimbot else { return true }
+            return item.needsAntenna == mode.antenna
+        }
     }
 
     func state(for item: CatalogItem) -> DownloadState {

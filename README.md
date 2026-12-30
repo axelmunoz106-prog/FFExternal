@@ -40,7 +40,13 @@ incluya el App Group `group.com.ffexternal.app` (no vale perfil wildcard).
 
 ## Catálogo
 
-En CATALOGO se ven tarjetas por categoría (AIMBOT con CABEZA/PECHO/CUELLO/DRAG,
+Antes de abrir el catálogo se elige el modo de juego (`ELIGE TU MODO DE JUEGO`):
+Free Fire o Free Fire MAX y si se juega con antena o sin antena. Esa elección
+se guarda y se puede cambiar con CAMBIAR desde el propio catálogo. Con ella se
+filtran las tarjetas: solo aparece el juego elegido y, en AIMBOT, los parches
+de la variante con o sin antena.
+
+Dentro se ven tarjetas por categoría (AIMBOT con CABEZA/PECHO/CUELLO/DRAG,
 TRAJES, ARMAS, EXTRAS). El catálogo es nuestro `FF External/Resources/Catalog.json`:
 cada tarjeta dice su juego, la ruta del archivo dentro del juego, el enlace de
 descarga, el tamaño y el SHA-256. Al bajar se comprueban tamaño y hash, se
@@ -53,7 +59,7 @@ sin volver a bajar (eso usa el mismo motor de parches con respaldo).
   "items": [
     {
       "id": "aim-cabeza-v2", "name": "HS HEADD V2", "category": "aimbot",
-      "target": "CABEZA", "bundleID": "com.dts.freefiremax",
+      "target": "CABEZA", "antenna": true, "bundleID": "com.dts.freefiremax",
       "relativePath": "Documents/contentcache/...", "fileName": "hs-headd.bin",
       "size": 48361, "sha256": "…", "url": "https://…"
     }
@@ -62,8 +68,10 @@ sin volver a bajar (eso usa el mismo motor de parches con respaldo).
 ```
 
 `bundledFile` (opcional) hace que la tarjeta use un archivo que va dentro de la
-app, como las de EJEMPLO. Para publicar el catálogo en internet se pone su URL
-en `CatalogSource.remoteURL` y la app lo relee al abrir la pantalla.
+app, como las de EJEMPLO. En las tarjetas de AIMBOT, `antenna` dice si el parche
+es de la variante con antena (`true`) o sin antena (`false`). Para publicar el
+catálogo en internet se pone su URL en `CatalogSource.remoteURL` y la app lo
+relee al abrir la pantalla.
 
 ## Parches
 

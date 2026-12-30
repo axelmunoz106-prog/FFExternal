@@ -4,20 +4,31 @@
 //
 //  Pantalla "CATÁLOGO": tarjetas por categoría que se bajan de nuestro JSON
 //  (enlace de descarga, tamaño y hash SHA-256) y quedan guardadas en la app
-//  para aplicarlas sin volver a bajar.
+//  para aplicarlas sin volver a bajar. Solo muestra lo que corresponde al
+//  modo de juego elegido: el juego y, en AIMBOT, la variante con o sin antena.
 //
 
 import SwiftUI
 
 struct CatalogView: View {
+    let mode: GameMode
+    let onChangeMode: () -> Void
+    let onClose: () -> Void
+
     @StateObject private var catalog = CatalogService()
     @StateObject private var manager = PatchManager()
-    @Environment(\.dismiss) private var dismiss
 
     @State private var alertMessage: String?
     @State private var status: String?
 
     private static let aimOrder = ["CABEZA", "PECHO", "CUELLO", "DRAG"]
+
+    private var filteredCategories: [(category: CatalogCategory, items: [CatalogItem])] {
+        CatalogCategory.allCases.compactMap { category in
+            let items = catalog.items(in: category, mode: mode)
+            return items.isEmpty ? nil : (category, items)
+        }
+    }
 
     var body: some View {
         ZStack {
@@ -26,6 +37,7 @@ struct CatalogView: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
                     header
+                    modeBar
 
                     if let status {
                         Text(status)
@@ -41,8 +53,12 @@ struct CatalogView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    ForEach(CatalogCategory.allCases, id: \.self) { category in
-                        categorySection(category)
+                    if filteredCategories.isEmpty {
+                        emptyCard
+                    } else {
+                        ForEach(filteredCategories, id: \.category) { entry in
+                            categorySection(entry.category, items: entry.items)
+                        }
                     }
 
                     Text("Las tarjetas marcadas como EJEMPLO traen su archivo dentro de la app para probar la descarga; las reales se bajan del enlace que trae el catálogo.")
@@ -81,9 +97,7 @@ struct CatalogView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
-            Button {
-                dismiss()
-            } label: {
+            Button(action: onClose) {
                 Image(systemName: "xmark")
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(PanelTheme.textSecondary)
@@ -94,49 +108,107 @@ struct CatalogView: View {
         }
     }
 
+    private var modeBar: some View {
+        HStack(spacing: 7) {
+            Image(systemName: "gamecontroller.fill")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(PanelTheme.accent)
+            Text(mode.gameName.uppercased())
+                .font(.system(size: 11, weight: .heavy, design: .rounded))
+                .kerning(0.8)
+                .foregroundStyle(PanelTheme.textPrimary)
+                .lineLimit(1)
+            Text("·")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(PanelTheme.textSecondary)
+            Image(systemName: mode.antenna ? "antenna.radiowaves.left.and.right" : "wifi.slash")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(PanelTheme.accentLight)
+            Text(mode.antennaText)
+                .font(.system(size: 10.5, weight: .heavy, design: .rounded))
+                .kerning(0.6)
+                .foregroundStyle(PanelTheme.accentLight)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            Button(action: onChangeMode) {
+                Text("CAMBIAR")
+                    .font(.system(size: 9.5, weight: .heavy, design: .rounded))
+                    .kerning(0.6)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(Capsule().fill(PanelTheme.accent.opacity(0.9)))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(PanelTheme.surface)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(PanelTheme.accent.opacity(0.35), lineWidth: 1)
+        )
+    }
+
+    private var emptyCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("No hay parches para \(mode.gameName) \(mode.antennaText.lowercased()).")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(PanelTheme.textPrimary)
+            Text("Prueba con el otro juego o con el otro modo de antena en CAMBIAR.")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(PanelTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(PanelTheme.surface))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(PanelTheme.stroke, lineWidth: 1))
+    }
+
     // MARK: - Categorías
 
     @ViewBuilder
-    private func categorySection(_ category: CatalogCategory) -> some View {
-        let items = catalog.items(in: category)
-        if !items.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    Image(systemName: category.symbol)
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(PanelTheme.accent)
-                    Text(category.title)
-                        .font(.system(size: 11, weight: .heavy, design: .rounded))
-                        .kerning(1)
-                        .foregroundStyle(PanelTheme.accentLight)
-                    Spacer()
-                    Text("\(items.count)")
-                        .font(.system(size: 11, weight: .heavy, design: .rounded))
-                        .foregroundStyle(PanelTheme.accent)
-                }
+    private func categorySection(_ category: CatalogCategory, items: [CatalogItem]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: category.symbol)
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(PanelTheme.accent)
+                Text(category.title)
+                    .font(.system(size: 11, weight: .heavy, design: .rounded))
+                    .kerning(1)
+                    .foregroundStyle(PanelTheme.accentLight)
+                Spacer()
+                Text("\(items.count)")
+                    .font(.system(size: 11, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PanelTheme.accent)
+            }
 
-                if category == .aimbot {
-                    ForEach(Self.aimOrder, id: \.self) { target in
-                        let group = items.filter { ($0.target ?? "").uppercased() == target }
-                        if !group.isEmpty {
-                            Text(target)
-                                .font(.system(size: 9.5, weight: .heavy, design: .rounded))
-                                .kerning(1.2)
-                                .foregroundStyle(PanelTheme.textSecondary)
-                                .padding(.top, 2)
-                            ForEach(group) { item in
-                                itemCard(item)
-                            }
+            if category == .aimbot {
+                ForEach(Self.aimOrder, id: \.self) { target in
+                    let group = items.filter { ($0.target ?? "").uppercased() == target }
+                    if !group.isEmpty {
+                        Text(target)
+                            .font(.system(size: 9.5, weight: .heavy, design: .rounded))
+                            .kerning(1.2)
+                            .foregroundStyle(PanelTheme.textSecondary)
+                            .padding(.top, 2)
+                        ForEach(group) { item in
+                            itemCard(item)
                         }
                     }
-                    let rest = items.filter { !Self.aimOrder.contains(($0.target ?? "").uppercased()) }
-                    ForEach(rest) { item in
-                        itemCard(item)
-                    }
-                } else {
-                    ForEach(items) { item in
-                        itemCard(item)
-                    }
+                }
+                let rest = items.filter { !Self.aimOrder.contains(($0.target ?? "").uppercased()) }
+                ForEach(rest) { item in
+                    itemCard(item)
+                }
+            } else {
+                ForEach(items) { item in
+                    itemCard(item)
                 }
             }
         }
@@ -169,6 +241,10 @@ struct CatalogView: View {
                     HStack(spacing: 5) {
                         if let target = item.target, !target.isEmpty {
                             tag(target, color: PanelTheme.accentLight)
+                        }
+                        if item.category == .aimbot {
+                            tag(item.needsAntenna ? "CON ANTENA" : "SIN ANTENA",
+                                color: PanelTheme.accentLight)
                         }
                         tag(item.gameName.uppercased(), color: PanelTheme.textSecondary)
                         if item.isSample {
@@ -352,5 +428,7 @@ struct CatalogView: View {
 }
 
 #Preview {
-    CatalogView()
+    CatalogView(mode: GameMode(bundleID: "com.dts.freefiremax", antenna: true),
+                onChangeMode: {},
+                onClose: {})
 }

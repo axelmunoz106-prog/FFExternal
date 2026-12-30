@@ -50,7 +50,7 @@ struct PanelHomeView: View {
             PatchesView()
         }
         .sheet(isPresented: $showCatalog) {
-            CatalogView()
+            CatalogGateView()
         }
     }
 
