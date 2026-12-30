@@ -91,6 +91,7 @@ enum WorseQuery {
             return WorseQueryError.missingSymbols.rawValue
         }
         let consumeExtension = unsafeBitCast(consumePointer, to: ConsumeFn.self)
+        let xpcRelease = load("xpc_release", in: xpc, as: ObjectFn.self)
 
         guard let query = queryCreate() else {
             return WorseQueryError.queryFailed.rawValue
@@ -102,13 +103,17 @@ enum WorseQuery {
         }
 
         setClass(query, appGroupClass)
-        if let identifier = group.withCString({ stringCreate($0) }) {
-            setGroupIdentifiers(query, identifier)
+        guard let identifier = group.withCString({ stringCreate($0) }) else {
+            queryFree(query)
+            return WorseQueryError.queryFailed.rawValue
         }
+        setGroupIdentifiers(query, identifier)
+        xpcRelease?(identifier)
         setPart(query, cachesPart)
         // En iOS 26 con contenedores de App Group hacen falta otros flags.
         setFlags(query, alternateFlags ? 0x0000000800000000 : 0x0000008000000000)
 
+        try? fm.createDirectory(atPath: groupRoot.appendingPathComponent("Library").path, withIntermediateDirectories: true)
         try? fm.removeItem(atPath: caches)
         guard (try? fm.createSymbolicLink(atPath: caches, withDestinationPath: target)) != nil else {
             queryFree(query)

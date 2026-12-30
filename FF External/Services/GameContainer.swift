@@ -71,7 +71,8 @@ final class GameContainer: ObservableObject {
         let defaults = UserDefaults.standard
         let cacheKey = "container.\(bundleID)"
 
-        if let cached = defaults.string(forKey: cacheKey), FileManager.default.fileExists(atPath: cached) {
+        if let cached = defaults.string(forKey: cacheKey), FileManager.default.fileExists(atPath: cached),
+           containerMatches(path: cached, bundleID: bundleID) {
             return .found(path: cached)
         }
         defaults.removeObject(forKey: cacheKey)
@@ -86,9 +87,15 @@ final class GameContainer: ObservableObject {
             return .failed("No se pudieron listar las carpetas. Este escape funciona en iOS 26 y 27.")
         }
 
+        var opened = 0
+        var lastError: Int64 = 0
         for path in candidates {
             let handle = WorseQuery.consume(path: path, group: appGroup)
-            guard handle >= 0 else { continue }
+            if handle < 0 {
+                lastError = handle
+                continue
+            }
+            opened += 1
             let identifier = WorseQuery.containerIdentifier(atPath: path)
             WorseQuery.release(handle)
             if identifier == bundleID {
@@ -97,7 +104,18 @@ final class GameContainer: ObservableObject {
             }
         }
 
+        if opened == 0 {
+            return .failed("El escape no dio permiso (\(WorseQuery.errorName(for: lastError))). Funciona en iOS 26.0 – 27.2.")
+        }
         return .failed("No se encontró la carpeta de este juego. Abre el juego una vez y vuelve a intentar.")
+    }
+
+    /// La ruta guardada sigue siendo del mismo juego (no se recicló el contenedor).
+    private nonisolated static func containerMatches(path: String, bundleID: String) -> Bool {
+        let handle = WorseQuery.consume(path: path, group: appGroup)
+        guard handle >= 0 else { return false }
+        defer { WorseQuery.release(handle) }
+        return WorseQuery.containerIdentifier(atPath: path) == bundleID
     }
 
     /// Abre la carpeta con el escape y mira si ya tiene los datos del juego.
