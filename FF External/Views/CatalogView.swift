@@ -38,11 +38,19 @@ struct CatalogView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     header
                     modeBar
+                    updateBar
 
                     if let status {
                         Text(status)
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(PanelTheme.online)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    if let message = catalog.refreshMessage {
+                        Text(message)
+                            .font(.system(size: 10.5, weight: .medium))
+                            .foregroundStyle(PanelTheme.accentLight)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
@@ -153,8 +161,69 @@ struct CatalogView: View {
         )
     }
 
-    private var emptyCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
+    private var updateBar: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "arrow.triangle.2.circlepath")
+                .font(.system(size: 10.5, weight: .bold))
+                .foregroundStyle(PanelTheme.textSecondary)
+            Text(updateText)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(PanelTheme.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 4)
+            Button {
+                Task { await catalog.refresh() }
+            } label: {
+                HStack(spacing: 6) {
+                    if catalog.isRefreshing {
+                        ProgressView()
+                            .tint(.white)
+                            .scaleEffect(0.7)
+                    } else {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 9.5, weight: .bold))
+                    }
+                    Text("RECARGAR")
+                        .font(.system(size: 9.5, weight: .heavy, design: .rounded))
+                        .kerning(0.6)
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(Capsule().fill(PanelTheme.surfaceRaised))
+                .overlay(Capsule().stroke(PanelTheme.accent.opacity(0.45), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .disabled(catalog.isRefreshing)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(PanelTheme.surface)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(PanelTheme.stroke, lineWidth: 1)
+        )
+    }
+
+    private var updateText: String {
+        if let date = catalog.lastUpdated {
+            return "Actualizado \(Self.dateText(date))"
+        }
+        return "Catálogo de la app · sin actualizar"
+    }
+
+    private static func dateText(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .short
+        formatter.timeStyle = .short
+        return formatter.string(from: date)
+    }
+
+    private var emptyCard: some View {        VStack(alignment: .leading, spacing: 8) {
             Text("No hay parches para \(mode.gameName) \(mode.antennaText.lowercased()).")
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(PanelTheme.textPrimary)

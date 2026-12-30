@@ -100,9 +100,10 @@ enum CatalogError: LocalizedError {
 }
 
 enum CatalogSource {
-    /// Catálogo remoto propio. Mientras esté en nil se usa el Catalog.json que
-    /// va dentro de la app (mismas tarjetas, mismas claves).
-    static let remoteURL: URL? = nil
+    /// Catálogo propio publicado en internet: el Catalog.json del repositorio.
+    /// Si no se puede leer, la app usa la última copia guardada o el que trae
+    /// dentro.
+    static let remoteURL: URL? = URL(string: "https://raw.githubusercontent.com/axelmunoz106-prog/FF-External/main/catalog/Catalog.json")
     static let resourceName = "Catalog"
 }
 
@@ -125,17 +126,31 @@ final class CatalogService: ObservableObject {
     @Published private(set) var items: [CatalogItem] = []
     @Published private(set) var states: [String: DownloadState] = [:]
     @Published private(set) var loadError: String?
+    @Published private(set) var lastUpdated: Date?
+    @Published private(set) var isRefreshing = false
+    @Published private(set) var refreshMessage: String?
 
     private let storage: URL
     private let indexURL: URL
+    private let remoteCacheURL: URL
+    private let metaURL: URL
+
+    private struct RemoteMeta: Codable {
+        let updatedAt: Date
+    }
 
     init() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("FFExternal/Catalog", isDirectory: true)
         storage = base
         indexURL = base.appendingPathComponent("index.json")
+        remoteCacheURL = base.appendingPathComponent("remote-catalog.json")
+        metaURL = base.appendingPathComponent("remote-meta.json")
         loadIndex()
-        loadBundledCatalog()
+        loadMeta()
+        if !loadCachedCatalog() {
+            loadBundledCatalog()
+        }
     }
 
     // MARK: - Catálogo
@@ -163,20 +178,68 @@ final class CatalogService: ObservableObject {
         return storage.appendingPathComponent(item.id, isDirectory: true).appendingPathComponent(file.fileName)
     }
 
-    /// Relee el catálogo remoto si `CatalogSource.remoteURL` está puesto.
+    /// Relee el catálogo publicado en internet. Si no se puede, se queda con la
+    /// última copia guardada (o con el que trae la app) y lo avisa.
     func refresh() async {
-        guard let remote = CatalogSource.remoteURL else { return }
+        guard let remote = CatalogSource.remoteURL, !isRefreshing else { return }
+        isRefreshing = true
+        refreshMessage = nil
+        defer { isRefreshing = false }
+
         do {
-            let (tempURL, response) = try await URLSession.shared.download(from: remote)
+            var request = URLRequest(url: remote)
+            request.timeoutInterval = 20
+            request.cachePolicy = .reloadIgnoringLocalCacheData
+            let (tempURL, response) = try await URLSession.shared.download(for: request)
             if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
                 throw CatalogError.badResponse(http.statusCode)
             }
             let data = try Data(contentsOf: tempURL)
             let document = try JSONDecoder().decode(CatalogDocument.self, from: data)
+
             items = document.items
             loadError = nil
+            lastUpdated = Date()
+            saveRemoteCache(data)
+            saveMeta()
         } catch {
-            loadError = "No se pudo leer el catálogo remoto: \(error.localizedDescription)"
+            refreshMessage = "No se pudo leer el catálogo en internet: se usa la última copia guardada."
+        }
+    }
+
+    // MARK: - Copia local del catálogo
+
+    private func loadCachedCatalog() -> Bool {
+        guard let data = try? Data(contentsOf: remoteCacheURL),
+              let document = try? JSONDecoder().decode(CatalogDocument.self, from: data) else {
+            return false
+        }
+        items = document.items
+        return true
+    }
+
+    private func saveRemoteCache(_ data: Data) {
+        do {
+            try FileManager.default.createDirectory(at: storage, withIntermediateDirectories: true)
+            try data.write(to: remoteCacheURL, options: .atomic)
+        } catch {
+            refreshMessage = "No se pudo guardar la copia del catálogo: \(error.localizedDescription)"
+        }
+    }
+
+    private func loadMeta() {
+        guard let data = try? Data(contentsOf: metaURL),
+              let meta = try? JSONDecoder().decode(RemoteMeta.self, from: data) else { return }
+        lastUpdated = meta.updatedAt
+    }
+
+    private func saveMeta() {
+        guard let lastUpdated else { return }
+        do {
+            try FileManager.default.createDirectory(at: storage, withIntermediateDirectories: true)
+            try JSONEncoder().encode(RemoteMeta(updatedAt: lastUpdated)).write(to: metaURL, options: .atomic)
+        } catch {
+            // La fecha es solo informativa: si no se puede anotar, el catálogo igual quedó guardado.
         }
     }
 

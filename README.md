@@ -71,9 +71,21 @@ sin volver a bajar (eso usa el mismo motor de parches con respaldo).
 
 `bundledFile` (opcional) hace que la tarjeta use un archivo que va dentro de la
 app, como las de EJEMPLO. En las tarjetas de AIMBOT, `antenna` dice si el parche
-es de la variante con antena (`true`) o sin antena (`false`). Para publicar el
-catálogo en internet se pone su URL en `CatalogSource.remoteURL` y la app lo
-relee al abrir la pantalla.
+es de la variante con antena (`true`) o sin antena (`false`).
+
+### Publicar el catálogo
+
+El catálogo que la app lee desde internet es `catalog/Catalog.json` y sus
+archivos viven en `catalog/files/`; cada tarjeta apunta al suyo con `url`. La
+dirección está en `CatalogSource.remoteURL`
+(`https://raw.githubusercontent.com/axelmunoz106-prog/FF-External/main/catalog/Catalog.json`).
+Para que GitHub sirva ese enlace sin iniciar sesión el repositorio tiene que ser
+público (o se cambia por otro enlace propio).
+
+Al abrir el catálogo la app lee ese JSON; si no hay conexión o el enlace falla,
+se queda con la última copia guardada en la app (o con el `Catalog.json` que va
+dentro) y lo avisa. La pantalla muestra la fecha de la última actualización y el
+botón RECARGAR para volver a intentarlo.
 
 ## Parches
 
