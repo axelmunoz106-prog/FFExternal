@@ -96,6 +96,15 @@ escribe el reemplazo. Antes de tocar nada comprueba que el juego esté cerrado y
 que ningún otro parche ocupe ese archivo. Los parches aplicados se pueden quitar
 de uno en uno o restaurar todos.
 
+## Comprobaciones
+
+`sh tools/verify/run.sh` (en una Mac con Xcode) compila y corre
+`tools/verify/Verify.swift`: decodifica los dos catálogos, prueba los filtros
+por juego/antena, comprueba que los tamaños y SHA-256 de los archivos
+coincidan y hace el ciclo completo de un parche (aplicar con respaldo, choque
+con otro parche, ruta inválida, quitar y restaurar todo) sobre una carpeta de
+juego simulada, además de los códigos de error del escape.
+
 ## Créditos
 
 - Escape de sandbox: [worse_query](https://github.com/forcequitOS/worse_query)

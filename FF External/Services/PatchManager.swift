@@ -102,6 +102,22 @@ struct PatchLibrary {
 
     // MARK: - Aplicar
 
+    /// Pide el escape para la carpeta del juego. Si el escape no está
+    /// disponible pero la carpeta ya se puede leer (simulador, pruebas), sigue
+    /// sin handle. Devuelve nil en ese caso o el handle a soltar después.
+    private static func openAccess(_ containerPath: String) throws -> Int64? {
+        let handle = WorseQuery.consume(path: containerPath, group: GameContainer.appGroup)
+        if handle >= 0 { return handle }
+        if FileManager.default.isReadableFile(atPath: containerPath) { return nil }
+        throw PatchError.containerUnavailable
+    }
+
+    private static func closeAccess(_ handle: Int64?) {
+        if let handle {
+            WorseQuery.release(handle)
+        }
+    }
+
     func apply(name: String,
                bundleID: String,
                containerPath: String,
@@ -120,9 +136,8 @@ struct PatchLibrary {
             throw PatchError.anotherPatchOwns(path: relativePath, owner: owner.name)
         }
 
-        let handle = WorseQuery.consume(path: containerPath, group: GameContainer.appGroup)
-        guard handle >= 0 else { throw PatchError.containerUnavailable }
-        defer { WorseQuery.release(handle) }
+        let handle = try PatchLibrary.openAccess(containerPath)
+        defer { PatchLibrary.closeAccess(handle) }
 
         let fm = FileManager.default
         let targetURL = URL(fileURLWithPath: containerPath).appendingPathComponent(relativePath)
@@ -184,9 +199,8 @@ struct PatchLibrary {
             throw PatchError.gameRunning(ProcessMemory.displayName(for: patch.bundleID))
         }
 
-        let handle = WorseQuery.consume(path: containerPath, group: GameContainer.appGroup)
-        guard handle >= 0 else { throw PatchError.containerUnavailable }
-        defer { WorseQuery.release(handle) }
+        let handle = try PatchLibrary.openAccess(containerPath)
+        defer { PatchLibrary.closeAccess(handle) }
 
         let fm = FileManager.default
         for file in patch.files {
@@ -218,9 +232,8 @@ struct PatchLibrary {
             throw PatchError.gameRunning(ProcessMemory.displayName(for: bundleID))
         }
 
-        let handle = WorseQuery.consume(path: containerPath, group: GameContainer.appGroup)
-        guard handle >= 0 else { throw PatchError.containerUnavailable }
-        defer { WorseQuery.release(handle) }
+        let handle = try PatchLibrary.openAccess(containerPath)
+        defer { PatchLibrary.closeAccess(handle) }
 
         let fm = FileManager.default
         var restored = 0
@@ -269,27 +282,40 @@ struct PatchLibrary {
     static func findTargets(named fileName: String, containerPath: String) -> [String] {
         guard !fileName.isEmpty else { return [] }
 
-        let handle = WorseQuery.consume(path: containerPath, group: GameContainer.appGroup)
-        guard handle >= 0 else { return [] }
-        defer { WorseQuery.release(handle) }
+        let handle: Int64?
+        do {
+            handle = try openAccess(containerPath)
+        } catch {
+            return []
+        }
+        defer { closeAccess(handle) }
 
         let root = URL(fileURLWithPath: containerPath).appendingPathComponent("Documents/contentcache")
         guard let enumerator = FileManager.default.enumerator(at: root,
-                                                              includingPropertiesForKeys: [.isRegularFileKey],
+                                                              includingPropertiesForKeys: nil,
                                                               options: [.skipsHiddenFiles]) else {
             return []
         }
 
-        let prefix = containerPath.hasSuffix("/") ? containerPath : containerPath + "/"
+        let resolvedContainer = PatchLibrary.canonicalPath(containerPath)
+        let prefix = resolvedContainer.hasSuffix("/") ? resolvedContainer : resolvedContainer + "/"
         var result: [String] = []
         for case let url as URL in enumerator {
             guard url.lastPathComponent == fileName else { continue }
-            let path = url.path
+            let path = url.path.hasPrefix(prefix) ? url.path : PatchLibrary.canonicalPath(url.path)
             if path.hasPrefix(prefix) {
                 result.append(String(path.dropFirst(prefix.count)))
             }
         }
         return result.sorted()
+    }
+
+    /// Ruta real (sin symlinks como /var → /private/var) para poder comparar
+    /// las rutas que devuelve el enumerador.
+    static func canonicalPath(_ path: String) -> String {
+        guard let resolved = realpath(path, nil) else { return path }
+        defer { free(resolved) }
+        return String(cString: resolved)
     }
 }
 

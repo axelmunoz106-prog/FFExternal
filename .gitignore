@@ -4,3 +4,5 @@ build/
 DerivedData/
 .work/
 referencia/
+tools/verify/verify-bin
+tools/verify/dbg2-bin

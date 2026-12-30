@@ -66,6 +66,16 @@ struct CatalogItem: Codable, Identifiable, Hashable {
     var sourceURL: URL? {
         url.flatMap { URL(string: $0) }
     }
+
+    /// Tarjetas del catálogo que corresponden al modo elegido: el mismo juego
+    /// y, en AIMBOT, la variante con o sin antena.
+    static func filter(_ items: [CatalogItem], category: CatalogCategory, mode: GameMode) -> [CatalogItem] {
+        items.filter { item in
+            guard item.category == category, item.bundleID == mode.bundleID else { return false }
+            guard category == .aimbot else { return true }
+            return item.needsAntenna == mode.antenna
+        }
+    }
 }
 
 struct CatalogDocument: Codable {
@@ -162,11 +172,7 @@ final class CatalogService: ObservableObject {
     /// Tarjetas del catálogo que corresponden al modo elegido: el juego
     /// seleccionado y, en AIMBOT, la variante con o sin antena.
     func items(in category: CatalogCategory, mode: GameMode) -> [CatalogItem] {
-        items.filter { item in
-            guard item.bundleID == mode.bundleID else { return false }
-            guard category == .aimbot else { return true }
-            return item.needsAntenna == mode.antenna
-        }
+        CatalogItem.filter(items, category: category, mode: mode)
     }
 
     func state(for item: CatalogItem) -> DownloadState {

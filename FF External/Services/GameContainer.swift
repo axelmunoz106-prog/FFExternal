@@ -30,9 +30,9 @@ final class GameContainer: ObservableObject {
     ]
 
     /// El mismo App Group que va en los entitlements (group.<bundle id>).
-    static let appGroup = "group.com.ffexternal.app"
-    static let containersRoot = "/var/mobile/Containers/Data/Application"
-    static let gameDataFolder = "Documents/contentcache"
+    nonisolated static let appGroup = "group.com.ffexternal.app"
+    nonisolated static let containersRoot = "/var/mobile/Containers/Data/Application"
+    nonisolated static let gameDataFolder = "Documents/contentcache"
 
     @Published private(set) var states: [String: State] = [:]
     @Published private(set) var dataReady: [String: Bool] = [:]
