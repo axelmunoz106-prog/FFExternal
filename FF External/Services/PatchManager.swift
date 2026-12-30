@@ -106,7 +106,7 @@ struct PatchLibrary {
     /// disponible pero la carpeta ya se puede leer (simulador, pruebas), sigue
     /// sin handle. Devuelve nil en ese caso o el handle a soltar después.
     private static func openAccess(_ containerPath: String) throws -> Int64? {
-        let handle = WorseQuery.consume(path: containerPath, group: AppGroups.current)
+        let handle = WorseQuery.consume(path: containerPath, group: AppGroups.current, writable: true)
         if handle >= 0 { return handle }
         if FileManager.default.isReadableFile(atPath: containerPath) { return nil }
         throw PatchError.containerUnavailable

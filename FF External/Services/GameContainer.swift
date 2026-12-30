@@ -97,7 +97,7 @@ final class GameContainer: ObservableObject {
         for parent in ["/private/var/mobile/Containers/Data/Application", "/var/mobile/Containers/Data/Application"] {
             let handle = WorseQuery.consume(path: parent, group: group)
             if handle < 0 {
-                notes.append("padre: \(WorseQuery.errorName(for: handle))")
+                notes.append("padre: \(WorseQuery.errorName(for: handle)) [\(WorseQuery.lastDetail)]")
                 continue
             }
             let fm = FileManager.default
@@ -152,7 +152,7 @@ final class GameContainer: ObservableObject {
         }
 
         if opened == 0 {
-            return .failed("El escape no dio permiso (\(WorseQuery.errorName(for: lastError)); \(notes.joined(separator: " · "))). Funciona en iOS 26.0 – 27.2.")
+            return .failed("El escape no dio permiso (\(WorseQuery.errorName(for: lastError)) [\(WorseQuery.lastDetail)]; \(notes.joined(separator: " · "))). Funciona en iOS 26.0 – 27.2.")
         }
         return .failed("No se encontró la carpeta de este juego. Ábrelo una vez y vuelve a intentar (\(notes.joined(separator: " · "))).")
     }
