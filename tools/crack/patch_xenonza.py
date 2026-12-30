@@ -59,6 +59,17 @@ PATCHES = {
     0x100018768: (DAYS, [0xA9BF7BFD]),              # -[LiveSession daysLeft]
     0x10001A744: ([RET], [0xD106C3FF]),             # -[LiveSession clearSession]
     0x100136948: ([RET], None),                     # -[AppDelegate sessionExpired:]
+    # Guardia / anti-tamper: el servidor marca el dispositivo como "binary
+    # modified or patched"; que no escanee, ni reporte, ni pinte la pantalla
+    # de dispositivo bloqueado.
+    0x100014B94: ([RET], [0xD0000E28]),             # +[GuardManager checkNow]
+    0x100014B84: ([RET], [0xD0000E28]),             # +[GuardManager reportTamperNow]
+    0x100014B74: ([RET], [0xD0000E28]),             # +[GuardManager scanAndReport]
+    0x100014BA4: ([RET], [0x6DB923E9]),             # +[GuardManager scanAndReportForce:]
+    0x100014644: ([RET], [0xD10283FF]),             # +[GuardManager monitorTick:]
+    0x1000133AC: (NO, [0xD10203FF]),                # +[GuardManager isLocallyPunished]
+    0x100036724: ([RET], [0xD101C3FF]),             # +[ServerAPI guardReport:completion:]
+    0x100137D84: ([RET], [0xD10383FF]),             # -[AppDelegate showPunishScreenWithMessage:]
 }
 
 
