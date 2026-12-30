@@ -83,6 +83,11 @@ PATCHES = {
     0x100013FE8: ([RET], [0xD10383FF]),             # +[GuardManager watchdogTick]
     0x100014478: ([RET], [0xA9BE4FF4]),             # ___28+[GuardManager watchdogTick]_block_invoke
     0x1000197F8: ([0x1400002E], [0x540005C8]),      # b.hi -> b (salta el log "session ended")
+    # El "Run Security Audit" de Herramientas seguía avisando de "VPN tunnel
+    # detected · App identity anomaly" (sospecha por la firma/binario). Se
+    # devuelve la lista de hallazgos vacía: adrp x8, got ; ldr x0, [x8, #8]
+    # (__NSArray0__) ; ret.
+    0x1000C4AF4: ([0x90000708, 0xF9400500, 0xD65F03C0], [0xD10303FF]),  # +[XZSecurity audit]
 }
 
 
