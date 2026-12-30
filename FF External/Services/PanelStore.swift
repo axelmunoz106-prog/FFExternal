@@ -53,10 +53,10 @@ final class PanelStore: ObservableObject {
         return .idle
     }
 
-    /// Comprueba el acceso antes de abrir el panel ("VERIFICANDO LOGIN").
-    func verifyLogin() async {
+    /// Arranque del panel: deja ver la entrada y pasa a buscar el juego.
+    func prepare() async {
         guard phase == .checking else { return }
-        try? await Task.sleep(for: .seconds(1.8))
+        try? await Task.sleep(for: .milliseconds(1200))
         guard phase == .checking else { return }
         phase = .ready
         if !isDemo {

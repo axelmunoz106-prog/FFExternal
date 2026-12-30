@@ -1,59 +1,46 @@
 # FF External
 
-Panel external para Free Fire en iOS, hecho en SwiftUI. Sigue la idea del panel
-del video de Proxy Ios: app con login, lista FUNÇÕES EXTERNAL, ventana
-INJETANDO, ventana flotante encima de la partida y tira de botones.
+Panel external para Free Fire en iOS, **gratis y sin licencia**, hecho en
+SwiftUI. La interfaz sigue la idea del panel del video de Proxy Ios (lista
+FUNÇÕES EXTERNAL, interruptores, modo flutuante) y el método de trabajo es el
+del external de referencia x7lean / Moon X7: **reemplazo de archivos en la
+carpeta del juego**, con el juego normal instalado, sin dylib ni IPA modificado.
 
-Es un external de verdad: funciona con el Free Fire normal ya instalado, sin
-dylib ni IPA modificado. La app encuentra el proceso del juego, pide su task
-port y lee/escribe su memoria desde fuera.
+## Cómo entra al juego
+
+El panel no toca Free Fire: le pide al sistema permiso sobre la carpeta de
+datos del juego (Free Fire `com.dts.freefireth` o Free Fire MAX
+`com.dts.freefiremax`) con el escape de sandbox **worse_query** (iOS 26.0 –
+27.2), que usa el contenedor de un App Group como puente y devuelve un
+`sandbox extension` sobre la carpeta del juego. Con eso la app puede leer y
+escribir `Documents/contentcache/...`, que es lo que se reemplaza en los
+parches.
+
+Para que funcione, el IPA tiene que estar firmado con un App ID explícito que
+incluya el App Group `group.com.ffexternal.app` (no vale perfil wildcard).
 
 ## Partes
 
 | Carpeta | Qué es |
 | --- | --- |
-| `FF External/` | app del panel (SwiftUI) |
-| `FF External/Services/ProcessMemory.swift` | busca el proceso, pide el task port, lee y escribe memoria |
-| `FF External/Services/PatchEngine.swift` | carga los parches y los aplica sobre la base del ejecutable |
-| `FF External/Resources/FFExternalOffsets.json` | offsets y bytes de cada función |
+| `FF External/Views/` | pantallas: entrada, panel de funciones, modo flutuante, CARPETA DEL JUEGO |
+| `FF External/Services/WorseQuery.swift` | port en Swift del escape worse_query |
+| `FF External/Services/GameContainer.swift` | busca el juego, abre su carpeta y comprueba los datos |
+| `FF External/Services/PanelStore.swift` | estado del panel y de las funciones |
 | `docs/como-funciona.md` | explicación del método |
 
-## Cómo se conecta al juego
-
-`ProcessMemory.findGame()` busca el proceso llamado Free Fire (o Free Fire
-MAX), `task_for_pid` abre su task port y `mach_vm_region` localiza la base del
-ejecutable. Desde ahí cada interruptor escribe `imageBase + offset` con
-`mach_vm_write`. En el simulador no hay juego, así que el pie del panel tiene
-"probar en demo", que imita la misma secuencia sin memoria real.
-
-En un iPhone sin jailbreak el sistema no deja pedir el task port de otra app:
-hace falta jailbreak o TrollStore. El entitlement `get-task-allow` ya está en
-el proyecto.
-
-## Compilar
+## Compilar e instalar
 
 - App: abrir `FF External.xcodeproj` o bajar el artefacto `FFExternal-panel-ipa`
   de GitHub Actions.
+- Firmar el IPA con ESign/Scarlet/Sideloadly usando un App ID explícito con el
+  App Group `group.com.ffexternal.app`, instalarlo, abrir el panel → **CARPETA
+  DEL JUEGO** → BUSCAR CARPETA.
 
-## Instalar
+## Créditos
 
-Firmar el IPA del panel con ESign/Scarlet/Sideloadly e instalarlo. Abrir el
-panel, abrir Free Fire normal y esperar CONECTADO.
-
-## Offsets
-
-Las 16 funciones ya se prenden, se apagan y confirman, pero para que cambien la
-partida necesitan los offsets de la versión de Free Fire. Se ponen en
-`FF External/Resources/FFExternalOffsets.json`:
-
-```json
-{
-  "version": "1.0",
-  "patches": {
-    "hs-peito": { "offset": 123456, "on": "01000000", "off": "00000000" }
-  }
-}
-```
-
-`offset` es relativo a la base del ejecutable del juego y `on`/`off` son los
-bytes que se escriben al prender y apagar.
+- Escape de sandbox: [worse_query](https://github.com/forcequitOS/worse_query)
+  de Taj C (forcequitOS), GPL-3.0. Nuestro port está en
+  `WorseQuery.swift` bajo la misma licencia.
+- Método de parches por reemplazo de archivos: el external de referencia
+  x7lean / Moon X7 sobre la base 3106 de QuinnTang.

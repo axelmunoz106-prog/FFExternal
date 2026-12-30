@@ -1,0 +1,112 @@
+//
+//  GameContainer.swift
+//  FF External
+//
+//  Encuentra y abre la carpeta de datos de Free Fire / Free Fire MAX con el
+//  escape worse_query. La app no toca el juego: lo que hace es pedirle al
+//  sistema permiso sobre la carpeta del contenedor del juego.
+//
+
+import Foundation
+import Combine
+
+@MainActor
+final class GameContainer: ObservableObject {
+    struct Game: Identifiable, Hashable {
+        let id: String
+        let name: String
+    }
+
+    enum State: Equatable {
+        case unknown
+        case searching
+        case found(path: String)
+        case failed(String)
+    }
+
+    static let games: [Game] = [
+        Game(id: "com.dts.freefireth", name: "Free Fire"),
+        Game(id: "com.dts.freefiremax", name: "Free Fire MAX"),
+    ]
+
+    /// El mismo App Group que va en los entitlements (group.<bundle id>).
+    static let appGroup = "group.com.ffexternal.app"
+    static let containersRoot = "/var/mobile/Containers/Data/Application"
+    static let gameDataFolder = "Documents/contentcache"
+
+    @Published private(set) var states: [String: State] = [:]
+    @Published private(set) var dataReady: [String: Bool] = [:]
+
+    func state(for game: Game) -> State {
+        states[game.id] ?? .unknown
+    }
+
+    func hasGameData(_ game: Game) -> Bool {
+        dataReady[game.id] ?? false
+    }
+
+    /// Busca la carpeta del juego y comprueba que tenga los datos del juego.
+    func locate(_ game: Game) async {
+        if case .searching = state(for: game) { return }
+        states[game.id] = .searching
+        dataReady[game.id] = false
+
+        let bundleID = game.id
+        let result = await Task.detached(priority: .userInitiated) { () -> State in
+            GameContainer.findContainer(bundleID: bundleID)
+        }.value
+
+        states[game.id] = result
+        if case .found(let path) = result {
+            let hasData = await Task.detached(priority: .userInitiated) {
+                GameContainer.probeGameData(path: path, bundleID: bundleID)
+            }.value
+            dataReady[game.id] = hasData
+        }
+    }
+
+    // MARK: - Trabajo fuera del hilo principal
+
+    nonisolated static func findContainer(bundleID: String) -> State {
+        let defaults = UserDefaults.standard
+        let cacheKey = "container.\(bundleID)"
+
+        if let cached = defaults.string(forKey: cacheKey), FileManager.default.fileExists(atPath: cached) {
+            return .found(path: cached)
+        }
+        defaults.removeObject(forKey: cacheKey)
+
+        guard FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup) != nil else {
+            return .failed("La firma no trae el App Group \(appGroup). Hay que firmar con un App ID explícito que lo incluya.")
+        }
+
+        let maxInode = WorseQuery.baselineInode()
+        let candidates = WorseQuery.leakPaths(under: containersRoot, maxInode: maxInode)
+        guard !candidates.isEmpty else {
+            return .failed("No se pudieron listar las carpetas. Este escape funciona en iOS 26 y 27.")
+        }
+
+        for path in candidates {
+            let handle = WorseQuery.consume(path: path, group: appGroup)
+            guard handle >= 0 else { continue }
+            let identifier = WorseQuery.containerIdentifier(atPath: path)
+            WorseQuery.release(handle)
+            if identifier == bundleID {
+                defaults.set(path, forKey: cacheKey)
+                return .found(path: path)
+            }
+        }
+
+        return .failed("No se encontró la carpeta de este juego. Abre el juego una vez y vuelve a intentar.")
+    }
+
+    /// Abre la carpeta con el escape y mira si ya tiene los datos del juego.
+    nonisolated static func probeGameData(path: String, bundleID: String) -> Bool {
+        let handle = WorseQuery.consume(path: path, group: appGroup)
+        guard handle >= 0 else { return false }
+        defer { WorseQuery.release(handle) }
+
+        guard WorseQuery.containerIdentifier(atPath: path) == bundleID else { return false }
+        return FileManager.default.fileExists(atPath: path + "/" + gameDataFolder)
+    }
+}

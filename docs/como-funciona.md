@@ -1,45 +1,54 @@
 # Cómo funciona el external
 
-El external no le mete nada a Free Fire: se usa con el juego normal que ya
-tienes instalado. La app del panel corre aparte, como cualquier app, y trabaja
-sobre el proceso del juego desde afuera.
+El external no le mete nada a Free Fire: se usa con el juego normal instalado.
+Lo que hace es cambiar archivos dentro de la carpeta de datos del juego (como
+el external de referencia x7lean, que reemplaza `Documents/contentcache/...`).
+Para poder escribir en la carpeta de otra app sin jailbreak usa el escape de
+sandbox **worse_query** (Taj C, GPL-3.0), que funciona en iOS 26.0 – 27.2.
 
-## 1. Buscar y abrir el proceso
+## 1. El App Group es el puente
 
-- `ProcessMemory.findGame()` recorre los procesos abiertos (`sysctl` con
-  `KERN_PROC_ALL`) y busca el que se llama `Free Fire` o `Free Fire MAX`.
-- Con su PID pide el task port: `task_for_pid(...)`.
-- Recorre las regiones de memoria del juego (`mach_vm_region`) hasta dar con la
-  cabecera Mach-O `MH_EXECUTE`: esa dirección es la base del ejecutable, la
-  referencia para todos los offsets.
-- Mientras el PID viva y la cabecera se pueda leer, el panel muestra
-  CONECTADO; si el juego se cierra, vuelve a buscar.
+Una app normal está encerrada en su propio contenedor. El truco usa el
+contenedor de un App Group que la app sí controla:
 
-> En un iPhone sin jailbreak el sistema no deja que una app cualquiera pida el
-> task port de otra. Por eso el external necesita jailbreak o TrollStore (ahí
-> la app puede tener `get-task-allow`). El entitlement ya está en el proyecto.
+1. Toma `<App Group>/Library/Caches` y lo cambia por un symlink que apunta a la
+   carpeta que se quiere abrir (`/var/mobile/Containers/Data/Application/<uuid>`).
+2. Le pregunta a `containermanagerd` (funciones privadas `container_query_*` de
+   `/usr/lib/system/libsystem_containermanager.dylib`) por el contenedor de ese
+   App Group, parte `Library/Caches`.
+3. El sistema responde con un "sandbox token" y `sandbox_extension_consume` le
+   entrega al kernel; el permiso queda atado al destino del symlink.
+4. Se borra el symlink y se vuelve a crear la carpeta `Caches`.
 
-## 2. Leer y escribir memoria
+El resultado es un `handle` (un sandbox extension) que se suelta con
+`sandbox_extension_release` cuando se termina.
 
-- `mach_vm_read_overwrite` para leer (cabeceras, listas de jugadores, cámara).
-- `mach_vm_write` para escribir los parches de cada función.
-- Dirección a escribir = `imageBase + offset` del parche.
+## 2. Encontrar la carpeta del juego
 
-## 3. Los parches
+- `WorseQuery.leakPaths` recorre los inodos con `fsgetpath` y devuelve las
+  carpetas que cuelgan de `/var/mobile/Containers/Data/Application`.
+- Por cada una se pide el escape y se lee el xattr
+  `com.apple.containermanager.identifier`, que trae el bundle id dueño de la
+  carpeta. Cuando dice `com.dts.freefireth` (o `...freefiremax`) esa es la
+  carpeta del juego y se guarda para no volver a buscarla.
+- Después, con el permiso puesto, se comprueba que exista
+  `Documents/contentcache`: si no está, el juego no se ha abierto nunca.
 
-Van en `FF External/Resources/FFExternalOffsets.json`, con el mismo id que usa
-el panel:
+## 3. Qué se reemplaza
 
-```json
-{
-  "version": "1.0",
-  "patches": {
-    "hs-peito": { "offset": 123456, "on": "01000000", "off": "00000000" }
-  }
-}
-```
+Los parches de AIM del external de referencia son paquetes `.3105/.3106`
+cifrados que contienen archivos de `contentcache` (por ejemplo
+`Optional/ios/gameassetbundles/shaders...`,
+`Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_66...`, o
+`Compulsory/ios/gameassetbundles/avatar/ assetindexer...`). Nuestro panel aplica
+y restaura los mismos tipos de archivo, con copia de seguridad del original
+antes de tocar nada.
 
-Sin ese archivo las funciones se prenden y se ven en la lista, pero todavía no
-cambian nada en la partida: los offsets se sacan del binario de la versión de
-Free Fire que tengas (de ahí la importancia de poder abrir el .ipa de
-referencia o el propio juego para buscar los valores).
+## 4. Lo que pide la firma
+
+- Un App ID explícito (no wildcard) con el App Group
+  `group.com.ffexternal.app`.
+- iOS 26.0 – 27.2 en el teléfono.
+
+Si la firma no trae el App Group, `WorseQuery.consume` devuelve `-1` y la
+pantalla CARPETA DEL JUEGO lo dice con esas palabras.

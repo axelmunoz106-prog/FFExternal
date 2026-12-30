@@ -2,7 +2,7 @@
 //  SplashView.swift
 //  FF External
 //
-//  Pantalla de verificación de acceso que se ve al abrir el panel.
+//  Pantalla de entrada: marca, "gratis" y la barra de carga.
 //
 
 import SwiftUI
@@ -15,14 +15,24 @@ struct SplashView: View {
             Spacer()
 
             VStack(spacing: 16) {
-                Capsule()
-                    .fill(PanelTheme.stroke)
-                    .frame(width: 120, height: 5)
+                ZStack {
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .fill(PanelTheme.accent.opacity(0.16))
+                        .frame(width: 64, height: 64)
+                    Image(systemName: "bolt.fill")
+                        .font(.system(size: 26, weight: .bold))
+                        .foregroundStyle(PanelTheme.accentLight)
+                }
+                .shadow(color: PanelTheme.accent.opacity(0.4), radius: 18)
 
-                Text("VERIFICANDO LOGIN")
-                    .font(.system(size: 16, weight: .heavy, design: .rounded))
-                    .kerning(1.2)
+                Text("FF EXTERNAL")
+                    .font(.system(size: 21, weight: .heavy, design: .rounded))
+                    .kerning(2)
                     .foregroundStyle(PanelTheme.textPrimary)
+
+                Text("Panel externo para Free Fire · gratis")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(PanelTheme.textSecondary)
 
                 ZStack(alignment: .leading) {
                     Capsule()
@@ -33,14 +43,11 @@ struct SplashView: View {
                         .frame(width: sweep ? 132 : 44, height: 4)
                         .shadow(color: PanelTheme.accent.opacity(0.7), radius: 6)
                 }
-                .animation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true), value: sweep)
-
-                Text("Aguarde alguns segundos")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(PanelTheme.textSecondary)
+                .animation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true), value: sweep)
+                .padding(.top, 4)
             }
-            .padding(.vertical, 28)
-            .padding(.horizontal, 26)
+            .padding(.vertical, 30)
+            .padding(.horizontal, 30)
             .background(
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .fill(PanelTheme.surface)
@@ -53,7 +60,7 @@ struct SplashView: View {
 
             Spacer()
 
-            Text("FF External · demo del panel")
+            Text("Sin licencia · sin cuenta · sin pagos")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(PanelTheme.textSecondary.opacity(0.55))
                 .padding(.bottom, 20)

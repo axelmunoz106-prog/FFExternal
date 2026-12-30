@@ -30,7 +30,7 @@ struct RootView: View {
         .preferredColorScheme(.dark)
         .animation(.easeInOut(duration: 0.25), value: store.phase == .checking)
         .task {
-            await store.verifyLogin()
+            await store.prepare()
         }
     }
 }
