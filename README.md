@@ -68,6 +68,10 @@ pide el permiso del escape.
 
 ## Compilar e instalar
 
+Cada push a `main` arma el IPA en GitHub Actions y lo publica en
+[Releases](https://github.com/axelmunoz106-prog/FFExternal/releases) (etiqueta
+`ipa-beta`): se descarga `FFExternal-panel.ipa` desde ahí sin iniciar sesión.
+
 - App: abrir `FF External.xcodeproj` o bajar el artefacto `FFExternal-panel-ipa`
   de GitHub Actions.
 - Firmar el IPA con ESign/Scarlet/Sideloadly usando un App ID explícito con el

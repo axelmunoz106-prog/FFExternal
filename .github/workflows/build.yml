@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   panel:
     runs-on: macos-latest
@@ -30,3 +33,9 @@ jobs:
         with:
           name: FFExternal-panel-ipa
           path: build/FFExternal-panel.ipa
+      - name: Publish IPA as a Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view ipa-beta >/dev/null 2>&1 || gh release create ipa-beta --title "IPA para probar" --notes "IPA del panel externo para firmar con tu certificado en ESign. Se vuelve a subir en cada build." --prerelease
+          gh release upload ipa-beta build/FFExternal-panel.ipa --clobber
