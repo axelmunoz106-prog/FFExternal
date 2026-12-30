@@ -70,6 +70,12 @@ PATCHES = {
     0x1000133AC: (NO, [0xD10203FF]),                # +[GuardManager isLocallyPunished]
     0x100036724: ([RET], [0xD101C3FF]),             # +[ServerAPI guardReport:completion:]
     0x100137D84: ([RET], [0xD10383FF]),             # -[AppDelegate showPunishScreenWithMessage:]
+    # Segunda cerradura: el aviso de XZSecurity ("SECURITY LOCK / binary
+    # modified or patched") también pinta una pantalla y para la sesión.
+    0x100135E24: ([RET], [0xD10243FF]),             # -[AppDelegate securityViolation:]
+    0x100135FD8: ([RET], [0xD10143FF]),             # ___33-[AppDelegate securityViolation:]_block_invoke
+    0x100139DB4: ([RET], [0x6DB82BEB]),             # -[AppDelegate showBlockScreen:message:url:]
+    0x100137AFC: ([RET], [0xD10243FF]),             # -[AppDelegate serverPunished:]
 }
 
 
