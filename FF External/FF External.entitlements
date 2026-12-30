@@ -6,7 +6,5 @@
 	<array>
 		<string>group.com.ffexternal.app</string>
 	</array>
-	<key>get-task-allow</key>
-	<true/>
 </dict>
 </plist>

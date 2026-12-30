@@ -36,32 +36,34 @@ struct SigningGuideView: View {
                         bodyText("El App ID tiene que ser exactamente \(bundleID); con un comodín del tipo \(bundleID).* iOS no reconoce el grupo y la app no puede pedir el permiso.")
                     }
 
-                    card(number: 2, title: "EN ESIGN") {
-                        bullet("Importa el IPA del panel (el que arma el repositorio: FFExternal-panel.ipa).")
-                        bullet("Entra en Firmar y elige tu certificado.")
-                        bullet("Revisa los permisos (entitlements) de la firma: tiene que quedar com.apple.security.application-groups con \(groupID). Si tu versión de ESign no deja editar los entitlements, usa un perfil que ya los traiga.")
-                        bullet("Firma e instala la app.")
-                        bodyText("Ojo: un Apple ID gratuito normalmente no puede activar App Groups; para eso hace falta una cuenta de desarrollador de pago o un certificado/perfil que ya incluya el grupo.")
+                    card(number: 2, title: "EN TU CUENTA DE DESARROLLADOR (DE PAGO)") {
+                        bullet("Entra en developer.apple.com → Certificates, Identifiers & Profiles → Identifiers y crea un App ID explícito con el bundle ID \(bundleID).")
+                        bullet("En ese App ID marca la capacidad App Groups y guarda. Después crea el grupo \(groupID) y asígnalo a ese App ID.")
+                        bullet("Ve a Profiles → + → Ad Hoc → el App ID \(bundleID) → tu certificado → marca tu iPhone (registra su UDID si no aparece) → Genera y descarga el .mobileprovision.")
+                        bullet("Ten a mano tu certificado (.p12 y su contraseña) para importarlo en ESign.")
+                        bodyText("Con un Apple ID gratuito normalmente no se puede activar App Groups; por eso va con tu cuenta de pago.")
                     }
 
-                    card(number: 3, title: "EN SIDELOADLY") {
-                        bullet("Abre Sideloadly en la computadora, arrastra el IPA y escribe tu Apple ID.")
-                        bullet("En las opciones avanzadas de firma, si tu versión de Sideloadly deja tocar los entitlements, agrega com.apple.security.application-groups con \(groupID).")
-                        bullet("Si firmas con un Apple ID gratuito, el perfil que genera casi nunca trae App Groups: usa una cuenta de desarrollador de pago o un perfil que lo incluya.")
+                    card(number: 3, title: "EN ESIGN") {
+                        bullet("Importa en ESign el .p12 (certificado) y el .mobileprovision (perfil) que acabas de crear.")
+                        bullet("Importa el IPA del panel: FFExternal-panel.ipa, el artefacto que arma GitHub Actions.")
+                        bullet("Entra en Firmar, elige ese certificado y su perfil (tiene que ser el del App ID con App Groups).")
+                        bullet("Si tu versión de ESign muestra los permisos (entitlements), comprueba que aparezca com.apple.security.application-groups con \(groupID). El IPA ya trae el archivo archived-expanded-entitlements.xcent con ese permiso.")
                         bullet("Firma e instala la app en el iPhone.")
+                        bodyText("Alternativa en computadora: Sideloadly con la misma cuenta de pago y un perfil que incluya el App Group.")
                     }
 
                     card(number: 4, title: "CÓMO SABER SI LA FIRMA LO TRAE") {
-                        bullet("En la app: abre CARPETA DEL JUEGO y toca BUSCAR CARPETA. Si falta el App Group sale el aviso con ese nombre; si lo trae, la búsqueda pasa a listar las carpetas del teléfono.")
-                        bullet("Antes de instalar: mira los permisos de la firma en ESign, o el perfil en la computadora, y comprueba que aparezca com.apple.security.application-groups con \(groupID).")
+                        bullet("En la app: abre CARPETA y toca BUSCAR CARPETA. Si falta el App Group sale el aviso con ese nombre; si lo trae, la búsqueda pasa a listar las carpetas del teléfono.")
+                        bullet("Antes de instalar: revisa el perfil en ESign o en la computadora y comprueba que aparezca com.apple.security.application-groups con \(groupID).")
                         bullet("Recuerda que el escape funciona en iOS 26.0 – 27.2; fuera de esas versiones el error que sale es otro.")
                     }
 
                     card(number: 5, title: "SI LA APP DICE QUE FALTA EL APP GROUP") {
-                        bullet("Vuelve a firmar con un App ID explícito (no comodín) que tenga App Groups activado y que incluya \(groupID) en su perfil.")
-                        bullet("Comprueba que la herramienta de firma no haya descartado los entitlements del IPA al firmarlo.")
-                        bullet("Si usaste un Apple ID gratuito, es lo más probable: ese perfil no suele traer App Groups. Prueba con una cuenta de desarrollador de pago o con un certificado que ya lo tenga.")
-                        bullet("Instala de nuevo el IPA firmado y repite BUSCAR CARPETA.")
+                        bullet("Comprueba que el perfil que usaste al firmar sea de \(bundleID) (no comodín) y que su App ID tenga App Groups con \(groupID) asignado.")
+                        bullet("Si cambiaste el perfil después de firmar, vuelve a firmar el IPA con el nuevo y reinstala.")
+                        bullet("Mira que ESign no haya descartado los permisos del IPA: si te deja elegir, que quede com.apple.security.application-groups con \(groupID).")
+                        bullet("Desinstala la app anterior, instala la nueva firmada y repite BUSCAR CARPETA.")
                     }
                 }
                 .padding(.horizontal, 18)

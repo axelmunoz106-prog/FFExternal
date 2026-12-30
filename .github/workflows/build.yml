@@ -23,6 +23,7 @@ jobs:
         run: |
           mkdir -p build/ipa/Payload
           cp -R "build/Build/Products/Release-iphoneos/FF External.app" build/ipa/Payload/
+          cp "FF External/FF External.entitlements" "build/ipa/Payload/FF External.app/archived-expanded-entitlements.xcent"
           cd build/ipa
           zip -qry ../FFExternal-panel.ipa Payload
       - uses: actions/upload-artifact@v4

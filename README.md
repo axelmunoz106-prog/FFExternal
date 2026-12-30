@@ -33,6 +33,18 @@ incluya el App Group `group.com.ffexternal.app` (no vale perfil wildcard).
 | `FF External/Services/PanelStore.swift` | estado real de la pantalla principal |
 | `docs/como-funciona.md` | explicación del método |
 
+## Instalar con ESign (certificado de pago)
+
+1. En developer.apple.com crea el App ID explícito `com.ffexternal.app` con la
+   capacidad App Groups, crea el grupo `group.com.ffexternal.app` y asígnalo.
+2. Crea un perfil Ad Hoc para ese App ID con tu certificado y tu iPhone
+   (registra su UDID si hace falta) y descarga el `.mobileprovision`.
+3. En GitHub Actions descarga el artefacto `FFExternal-panel-ipa`
+   (`FFExternal-panel.ipa`). Ya trae `archived-expanded-entitlements.xcent` con
+   el App Group para que la firma no lo pierda.
+4. En ESign importa el `.p12`, el `.mobileprovision` y el IPA, firma con ese
+   perfil e instala. La misma guía está dentro de la app, en GUÍA DE FIRMA.
+
 ## Compilar e instalar
 
 - App: abrir `FF External.xcodeproj` o bajar el artefacto `FFExternal-panel-ipa`
