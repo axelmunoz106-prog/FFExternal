@@ -12,6 +12,7 @@
 //      "FF External/Services/WorseQuery.swift" \
 //      "FF External/Services/GameContainer.swift" \
 //      "FF External/Services/GameProcess.swift" \
+//      "FF External/Services/AppGroups.swift" \
 //      tools/verify/Verify.swift
 //    tools/verify/verify-bin
 //

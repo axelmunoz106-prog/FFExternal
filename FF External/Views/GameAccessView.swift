@@ -25,7 +25,7 @@ struct GameAccessView: View {
                         gameCard(game)
                     }
 
-                    Text("El panel no modifica el juego: usa el escape worse_query (iOS 26 y 27) para que el sistema le dé permiso sobre la carpeta de datos. La app tiene que estar firmada con el App Group \(GameContainer.appGroup).")
+                    Text("El panel no modifica el juego: usa el escape worse_query (iOS 26 y 27) para que el sistema le dé permiso sobre la carpeta de datos. Usa el App Group que traiga la firma (el nuestro es \(GameContainer.appGroup)); si el perfil no trae ninguno, lo avisa al buscar.")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(PanelTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)

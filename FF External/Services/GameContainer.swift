@@ -84,7 +84,7 @@ final class GameContainer: ObservableObject {
         }
         defaults.removeObject(forKey: cacheKey)
 
-        guard FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup) != nil else {
+        guard AppGroups.isAvailable else {
             return .failed("La firma no trae el App Group \(appGroup). Hay que firmar con un App ID explícito que lo incluya (mira la GUÍA DE FIRMA).")
         }
 
@@ -97,7 +97,7 @@ final class GameContainer: ObservableObject {
         var opened = 0
         var lastError: Int64 = 0
         for path in candidates {
-            let handle = WorseQuery.consume(path: path, group: appGroup)
+            let handle = WorseQuery.consume(path: path, group: AppGroups.current)
             if handle < 0 {
                 lastError = handle
                 continue
@@ -118,8 +118,8 @@ final class GameContainer: ObservableObject {
     }
 
     /// La ruta guardada sigue siendo del mismo juego (no se recicló el contenedor).
-    private nonisolated static func containerMatches(path: String, bundleID: String) -> Bool {
-        let handle = WorseQuery.consume(path: path, group: appGroup)
+    nonisolated static func containerMatches(path: String, bundleID: String) -> Bool {
+        let handle = WorseQuery.consume(path: path, group: AppGroups.current)
         guard handle >= 0 else { return false }
         defer { WorseQuery.release(handle) }
         return WorseQuery.containerIdentifier(atPath: path) == bundleID
@@ -127,7 +127,7 @@ final class GameContainer: ObservableObject {
 
     /// Abre la carpeta con el escape y mira si ya tiene los datos del juego.
     nonisolated static func probeGameData(path: String, bundleID: String) -> Bool {
-        let handle = WorseQuery.consume(path: path, group: appGroup)
+        let handle = WorseQuery.consume(path: path, group: AppGroups.current)
         guard handle >= 0 else { return false }
         defer { WorseQuery.release(handle) }
 

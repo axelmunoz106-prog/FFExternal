@@ -33,6 +33,16 @@ incluya el App Group `group.com.ffexternal.app` (no vale perfil wildcard).
 | `FF External/Services/PanelStore.swift` | estado real de la pantalla principal |
 | `docs/como-funciona.md` | explicación del método |
 
+## Instalar con un certificado comprado (Muacert y similares)
+
+Los certificados comprados (por ejemplo en muacert.com) ya traen los permisos
+configurados, App Groups incluido, y su perfil se genera en la web del vendedor
+con el UDID del iPhone. No hace falta crear nada en developer.apple.com: en
+ESign importa el `.p12` y el `.mobileprovision` que te dieron, importa el IPA y
+firma. La app detecta el App Group que traiga la firma (primero busca
+`group.com.ffexternal.app` y, si no está, el que venga en el perfil) y con ese
+pide el permiso del escape.
+
 ## Instalar con ESign (certificado de pago)
 
 1. En developer.apple.com crea el App ID explícito `com.ffexternal.app` con la

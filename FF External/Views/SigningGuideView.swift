@@ -53,13 +53,20 @@ struct SigningGuideView: View {
                         bodyText("Alternativa en computadora: Sideloadly con la misma cuenta de pago y un perfil que incluya el App Group.")
                     }
 
-                    card(number: 4, title: "CÓMO SABER SI LA FIRMA LO TRAE") {
+                    card(number: 4, title: "SI COMPRASTE EL CERTIFICADO (MUACERT U OTRO)") {
+                        bullet("Estos certificados ya vienen con los permisos configurados (incluido App Groups) y el perfil se genera en la web del vendedor al registrar el UDID de tu iPhone: no tienes que crear nada en developer.apple.com.")
+                        bullet("En ESign importa el .p12 y el .mobileprovision que te dieron, importa FFExternal-panel.ipa y firma con ese perfil.")
+                        bullet("No hace falta tocar el App Group: la app detecta el que traiga la firma (primero busca \(groupID) y, si no está, usa el que venga en el perfil) y con ese pide el permiso.")
+                        bullet("Si la app avisa que falta el App Group, ese perfil no lo incluye: pide al vendedor un perfil con App Groups activado.")
+                    }
+
+                    card(number: 5, title: "CÓMO SABER SI LA FIRMA LO TRAE") {
                         bullet("En la app: abre CARPETA y toca BUSCAR CARPETA. Si falta el App Group sale el aviso con ese nombre; si lo trae, la búsqueda pasa a listar las carpetas del teléfono.")
                         bullet("Antes de instalar: revisa el perfil en ESign o en la computadora y comprueba que aparezca com.apple.security.application-groups con \(groupID).")
                         bullet("Recuerda que el escape funciona en iOS 26.0 – 27.2; fuera de esas versiones el error que sale es otro.")
                     }
 
-                    card(number: 5, title: "SI LA APP DICE QUE FALTA EL APP GROUP") {
+                    card(number: 6, title: "SI LA APP DICE QUE FALTA EL APP GROUP") {
                         bullet("Comprueba que el perfil que usaste al firmar sea de \(bundleID) (no comodín) y que su App ID tenga App Groups con \(groupID) asignado.")
                         bullet("Si cambiaste el perfil después de firmar, vuelve a firmar el IPA con el nuevo y reinstala.")
                         bullet("Mira que ESign no haya descartado los permisos del IPA: si te deja elegir, que quede com.apple.security.application-groups con \(groupID).")
