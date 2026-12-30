@@ -88,6 +88,12 @@ PATCHES = {
     # devuelve la lista de hallazgos vacía: adrp x8, got ; ldr x0, [x8, #8]
     # (__NSArray0__) ; ret.
     0x1000C4AF4: ([0x90000708, 0xF9400500, 0xD65F03C0], [0xD10303FF]),  # +[XZSecurity audit]
+    # ServerAPI y la descarga de mods preguntan a +[XZSecurity runtimeThreats]
+    # (y a runtimeThreatReasons) y bloquean con "Security check failed" si hay
+    # hallazgos: se devuelve la lista vacía (__NSArray0__) y isClean = YES.
+    0x1000C1708: ([0xF0000708, 0xF9400500, 0xD65F03C0], [0xA9BA6FFC]),  # +[XZSecurity runtimeThreats]
+    0x1000C29B0: ([0xD0000708, 0xF9400500, 0xD65F03C0], [0xD10503FF]),  # +[XZSecurity runtimeThreatReasons]
+    0x1000BE4CC: (YES, [0xA9BD57F6]),                                   # +[XZSecurity isClean]
 }
 
 
