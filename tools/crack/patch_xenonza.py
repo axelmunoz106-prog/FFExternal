@@ -95,6 +95,14 @@ PATCHES = {
     0x1000C1708: ([0xF0000708, 0xF9400500, 0xF9400100, 0xD65F03C0], [0xA9BA6FFC]),  # +[XZSecurity runtimeThreats]
     0x1000C29B0: ([0xD0000708, 0xF9400500, 0xF9400100, 0xD65F03C0], [0xD10503FF]),  # +[XZSecurity runtimeThreatReasons]
     0x1000BE4CC: (YES, [0xA9BD57F6]),                                   # +[XZSecurity isClean]
+    # Mods sin su servidor: la caché de payloads pasa a ser el propio bundle
+    # (modsDirectory -> [[NSBundle mainBundle] bundlePath]) y se ignoran las
+    # comprobaciones de hash (los payloads del IPA no son los originales).
+    0x1000053B8: ([0x90000C48, 0xF946E900, 0xD0000C49, 0xF940A121, 0x944E0B1,
+                   0xF0000C49, 0xF946DD21, 0x944E0AE, 0xD65F03C0], [0xA9BD57F6]),  # +[FFModEngine modsDirectory]
+    0x10000668C: ([0xD503201F], [0x54000C21]),      # b.ne tras cmp #0x40 (largo del hash esperado)
+    0x1000067FC: ([0xD503201F], [0x34000400]),      # cbz w0 (hash del payload != esperado) -> sigue
+    0x10000C284: ([0xD503201F], [0x360013F7]),      # tbz w23 (manifest hash != signed payload) -> sigue
 }
 
 
