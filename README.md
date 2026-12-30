@@ -81,7 +81,7 @@ es de la variante con antena (`true`) o sin antena (`false`).
 El catálogo que la app lee desde internet es `catalog/Catalog.json` y sus
 archivos viven en `catalog/files/`; cada tarjeta apunta al suyo con `url`. La
 dirección está en `CatalogSource.remoteURL`
-(`https://raw.githubusercontent.com/axelmunoz106-prog/FF-External/main/catalog/Catalog.json`).
+(`https://raw.githubusercontent.com/axelmunoz106-prog/FFExternal/main/catalog/Catalog.json`).
 Para que GitHub sirva ese enlace sin iniciar sesión el repositorio tiene que ser
 público (o se cambia por otro enlace propio).
 

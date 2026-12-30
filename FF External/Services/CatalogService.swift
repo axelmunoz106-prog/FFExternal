@@ -113,7 +113,7 @@ enum CatalogSource {
     /// Catálogo propio publicado en internet: el Catalog.json del repositorio.
     /// Si no se puede leer, la app usa la última copia guardada o el que trae
     /// dentro.
-    static let remoteURL: URL? = URL(string: "https://raw.githubusercontent.com/axelmunoz106-prog/FF-External/main/catalog/Catalog.json")
+    static let remoteURL: URL? = URL(string: "https://raw.githubusercontent.com/axelmunoz106-prog/FFExternal/main/catalog/Catalog.json")
     static let resourceName = "Catalog"
 }
 
