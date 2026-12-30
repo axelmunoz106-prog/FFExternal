@@ -14,6 +14,7 @@ struct PanelHomeView: View {
     @State private var showFloating = false
     @State private var showGameAccess = false
     @State private var showPatches = false
+    @State private var showCatalog = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -47,6 +48,9 @@ struct PanelHomeView: View {
         }
         .sheet(isPresented: $showPatches) {
             PatchesView()
+        }
+        .sheet(isPresented: $showCatalog) {
+            CatalogView()
         }
     }
 
@@ -107,54 +111,16 @@ struct PanelHomeView: View {
                 connectButton
             }
 
-            HStack(spacing: 10) {
-                Button {
+            HStack(spacing: 8) {
+                shortcutButton("CARPETA", symbol: "folder.fill") {
                     showGameAccess = true
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "folder.fill")
-                            .font(.system(size: 12, weight: .bold))
-                        Text("CARPETA DEL JUEGO")
-                            .font(.system(size: 11, weight: .heavy, design: .rounded))
-                            .kerning(0.6)
-                    }
-                    .foregroundStyle(PanelTheme.textPrimary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(PanelTheme.surfaceRaised)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .stroke(PanelTheme.accent.opacity(0.4), lineWidth: 1)
-                    )
                 }
-                .buttonStyle(.plain)
-
-                Button {
+                shortcutButton("PARCHES", symbol: "doc.on.doc.fill") {
                     showPatches = true
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "doc.on.doc.fill")
-                            .font(.system(size: 12, weight: .bold))
-                        Text("PARCHES")
-                            .font(.system(size: 11, weight: .heavy, design: .rounded))
-                            .kerning(0.6)
-                    }
-                    .foregroundStyle(PanelTheme.textPrimary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(PanelTheme.surfaceRaised)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .stroke(PanelTheme.accent.opacity(0.4), lineWidth: 1)
-                    )
                 }
-                .buttonStyle(.plain)
+                shortcutButton("CATALOGO", symbol: "square.grid.2x2.fill") {
+                    showCatalog = true
+                }
             }
 
             HStack(spacing: 6) {
@@ -171,6 +137,30 @@ struct PanelHomeView: View {
         .padding(.top, 12)
         .padding(.bottom, 8)
         .background(PanelTheme.background)
+    }
+
+    private func shortcutButton(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 5) {
+                Image(systemName: symbol)
+                    .font(.system(size: 13, weight: .bold))
+                Text(title)
+                    .font(.system(size: 9.5, weight: .heavy, design: .rounded))
+                    .kerning(0.5)
+            }
+            .foregroundStyle(PanelTheme.textPrimary)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(PanelTheme.surfaceRaised)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(PanelTheme.accent.opacity(0.4), lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
     }
 
     private var connectButton: some View {
