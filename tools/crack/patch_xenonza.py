@@ -85,14 +85,15 @@ PATCHES = {
     0x1000197F8: ([0x1400002E], [0x540005C8]),      # b.hi -> b (salta el log "session ended")
     # El "Run Security Audit" de Herramientas seguía avisando de "VPN tunnel
     # detected · App identity anomaly" (sospecha por la firma/binario). Se
-    # devuelve la lista de hallazgos vacía: adrp x8, got ; ldr x0, [x8, #8]
-    # (__NSArray0__) ; ret.
-    0x1000C4AF4: ([0x90000708, 0xF9400500, 0xD65F03C0], [0xD10303FF]),  # +[XZSecurity audit]
+    # devuelve la lista de hallazgos vacía, cargando el singleton __NSArray0__:
+    # adrp x8, got ; ldr x8, [x8, #8] ; ldr x0, [x8] ; ret
+    # (el GOT da la dirección de la variable, que a su vez guarda el array).
+    0x1000C4AF4: ([0x90000708, 0xF9400500, 0xF9400100, 0xD65F03C0], [0xD10303FF]),  # +[XZSecurity audit]
     # ServerAPI y la descarga de mods preguntan a +[XZSecurity runtimeThreats]
     # (y a runtimeThreatReasons) y bloquean con "Security check failed" si hay
     # hallazgos: se devuelve la lista vacía (__NSArray0__) y isClean = YES.
-    0x1000C1708: ([0xF0000708, 0xF9400500, 0xD65F03C0], [0xA9BA6FFC]),  # +[XZSecurity runtimeThreats]
-    0x1000C29B0: ([0xD0000708, 0xF9400500, 0xD65F03C0], [0xD10503FF]),  # +[XZSecurity runtimeThreatReasons]
+    0x1000C1708: ([0xF0000708, 0xF9400500, 0xF9400100, 0xD65F03C0], [0xA9BA6FFC]),  # +[XZSecurity runtimeThreats]
+    0x1000C29B0: ([0xD0000708, 0xF9400500, 0xF9400100, 0xD65F03C0], [0xD10503FF]),  # +[XZSecurity runtimeThreatReasons]
     0x1000BE4CC: (YES, [0xA9BD57F6]),                                   # +[XZSecurity isClean]
 }
 
