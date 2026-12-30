@@ -21,7 +21,9 @@ Tres cambios en el binario arm64 `Payload/3106.app/3106`:
   1. 0x10047f6cc (init de MoonConfig.supabaseURL): la cadena de la URL se
      mueve al relleno cero de __TEXT en 0x1005f3800 y se ajusta el largo.
   2. 0x1004972bc (MoonLicense.rpc): el método HTTP pasa de POST a GET,
-     copiando las tres instrucciones que ya usa MoonCatalog.fetchSync.
+     copiando las tres instrucciones que ya usa MoonCatalog.fetchSync, y
+     0x1004973ec (httpBody = datos) se cambia por un nop para que el GET no
+     lleve cuerpo.
   3. Nada más: no se toca la UI ni la lógica de licencias.
 
 Uso: python3 tools/crack/patch_3106.py entrada.ipa salida.ipa
@@ -39,6 +41,7 @@ TEXT_BIAS = 0x100000000         # __TEXT se mapea en 0x100000000 y fileoff 0
 INIT_PC = 0x10047F6CC           # one-time initialization for supabaseURL
 INIT_STR_LEN = 0x10047F6E0      # mov x0, #40 (largo de la cadena)
 RPC_HTTP_METHOD = 0x1004972BC   # httpMethod = "POST"
+RPC_HTTP_BODY = 0x1004973EC     # httpBody = <datos JSON>
 GET_METHOD_SRC = 0x1004851F8    # httpMethod = "GET" en MoonCatalog.fetchSync
 
 OLD_WORDS = {
@@ -47,7 +50,8 @@ OLD_WORDS = {
     0x10047F6E0: 0xD2800500,    # mov x0, #0x28
     0x1004972BC: 0x5289EA00,    # mov w0, #0x4f50  ("PO")
     0x1004972C0: 0x72AA8A60,    # movk w0, #0x5453, lsl #16 ("ST")
-    0x1004972C4: 0xD2FC6001,    # mov x1, #-0x1c00000000000000 (4 bytes)
+    0x1004972C4: 0xD2FC8001,    # mov x1, #-0x1c00000000000000 (4 bytes)
+    0x1004973EC: 0x940149B8,    # bl URLRequest.httpBody.setter
 }
 
 
@@ -89,12 +93,15 @@ def patch_binary(data):
     struct.pack_into("<I", data, INIT_PC + 4 - TEXT_BIAS, add_imm(8, 8, NEW_BASE & 0xFFF))
     struct.pack_into("<I", data, INIT_STR_LEN - TEXT_BIAS, movz(0, len(url)))
 
-    # 2. rpc: POST -> GET (las mismas tres instrucciones de fetchSync)
+    # 2. rpc: POST -> GET (las mismas tres instrucciones de fetchSync) y sin
+    #    cuerpo: raw.githubusercontent.com contesta 200 a un GET normal, pero
+    #    el cuerpo de un GET sobra (y un POST da 403).
     for i in range(3):
         src = word(GET_METHOD_SRC + 4 * i)
         struct.pack_into("<I", data, RPC_HTTP_METHOD + 4 * i - TEXT_BIAS, src)
     if word(GET_METHOD_SRC) != 0x5288A8E0 or word(GET_METHOD_SRC + 8) != 0xD2FC6001:
         raise SystemExit("fetchSync no usa GET como se esperaba")
+    struct.pack_into("<I", data, RPC_HTTP_BODY - TEXT_BIAS, 0xD503201F)  # nop
     return data
 
 
