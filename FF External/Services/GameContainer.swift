@@ -77,6 +77,7 @@ final class GameContainer: ObservableObject {
     nonisolated static func findContainer(bundleID: String) -> State {
         let defaults = UserDefaults.standard
         let cacheKey = "container.\(bundleID)"
+        let group = AppGroups.current
 
         if let cached = defaults.string(forKey: cacheKey), FileManager.default.fileExists(atPath: cached),
            containerMatches(path: cached, bundleID: bundleID) {
@@ -88,24 +89,55 @@ final class GameContainer: ObservableObject {
             return .failed("La firma no trae el App Group \(appGroup). Hay que firmar con un App ID explícito que lo incluya (mira la GUÍA DE FIRMA).")
         }
 
+        var notes: [String] = ["grupo \(group)"]
+
         // Camino rápido, el mismo del external de referencia: pedir permiso
         // sobre la carpeta que contiene todas las apps y leer el bundle id de
         // cada contenedor en su metadata. Si no se puede, se busca por inodos.
-        if let path = findContainerByListing(bundleID: bundleID) {
-            defaults.set(path, forKey: cacheKey)
-            return .found(path: path)
+        for parent in ["/private/var/mobile/Containers/Data/Application", "/var/mobile/Containers/Data/Application"] {
+            let handle = WorseQuery.consume(path: parent, group: group)
+            if handle < 0 {
+                notes.append("padre: \(WorseQuery.errorName(for: handle))")
+                continue
+            }
+            let fm = FileManager.default
+            guard let children = try? fm.contentsOfDirectory(atPath: parent) else {
+                WorseQuery.release(handle)
+                notes.append("padre: sin permiso de lista")
+                continue
+            }
+            var matched: String?
+            for name in children {
+                let path = parent + "/" + name
+                var isDirectory: ObjCBool = false
+                guard fm.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue else { continue }
+                let metadata = path + "/.com.apple.mobile_container_manager.metadata.plist"
+                guard let data = fm.contents(atPath: metadata),
+                      let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any],
+                      let identifier = plist["MCMMetadataIdentifier"] as? String else { continue }
+                if identifier == bundleID {
+                    matched = path
+                    break
+                }
+            }
+            WorseQuery.release(handle)
+            if let matched {
+                defaults.set(matched, forKey: cacheKey)
+                return .found(path: matched)
+            }
+            notes.append("lista de \(children.count) sin \(bundleID)")
         }
 
-        let maxInode = WorseQuery.baselineInode()
+        let maxInode = min(WorseQuery.baselineInode(), 500_000)
         let candidates = WorseQuery.leakPaths(under: containersRoot, maxInode: maxInode)
-        guard !candidates.isEmpty else {
-            return .failed("No se pudieron listar las carpetas. Este escape funciona en iOS 26 y 27.")
+        if candidates.isEmpty {
+            return .failed("No se pudo entrar a la carpeta del juego (\(notes.joined(separator: " · ")) · inodos hasta \(maxInode): 0).")
         }
 
         var opened = 0
         var lastError: Int64 = 0
         for path in candidates {
-            let handle = WorseQuery.consume(path: path, group: AppGroups.current)
+            let handle = WorseQuery.consume(path: path, group: group)
             if handle < 0 {
                 lastError = handle
                 continue
@@ -120,9 +152,9 @@ final class GameContainer: ObservableObject {
         }
 
         if opened == 0 {
-            return .failed("El escape no dio permiso (\(WorseQuery.errorName(for: lastError))). Funciona en iOS 26.0 – 27.2.")
+            return .failed("El escape no dio permiso (\(WorseQuery.errorName(for: lastError)); \(notes.joined(separator: " · "))). Funciona en iOS 26.0 – 27.2.")
         }
-        return .failed("No se encontró la carpeta de este juego. Abre el juego una vez y vuelve a intentar.")
+        return .failed("No se encontró la carpeta de este juego. Ábrelo una vez y vuelve a intentar (\(notes.joined(separator: " · "))).")
     }
 
     /// Bundle id dueño de una carpeta de contenedor: por xattr o por su
@@ -141,26 +173,7 @@ final class GameContainer: ObservableObject {
 
     /// Pide permiso sobre la carpeta que contiene los contenedores de las apps
     /// y busca la del juego leyendo la metadata de cada una.
-    private nonisolated static func findContainerByListing(bundleID: String) -> String? {
-        let parent = "/private/var/mobile/Containers/Data/Application"
-        let handle = WorseQuery.consume(path: parent, group: AppGroups.current)
-        guard handle >= 0 else { return nil }
-        defer { WorseQuery.release(handle) }
-
-        let fm = FileManager.default
-        guard let children = try? fm.contentsOfDirectory(atPath: parent) else { return nil }
-        for name in children {
-            let path = parent + "/" + name
-            var isDirectory: ObjCBool = false
-            guard fm.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue else { continue }
-            let metadata = path + "/.com.apple.mobile_container_manager.metadata.plist"
-            guard let data = fm.contents(atPath: metadata),
-                  let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any],
-                  let identifier = plist["MCMMetadataIdentifier"] as? String else { continue }
-            if identifier == bundleID { return path }
-        }
-        return nil
-    }
+    private nonisolated static func findContainerByListing(bundleID: String) -> String? { return nil }
 
     /// La ruta guardada sigue siendo del mismo juego (no se recicló el contenedor).
     nonisolated static func containerMatches(path: String, bundleID: String) -> Bool {

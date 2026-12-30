@@ -47,7 +47,9 @@ enum WorseQuery {
 
         if !createDirectory {
             var info = stat()
-            guard lstat(target, &info) == 0 else { return WorseQueryError.targetMissing.rawValue }
+            if lstat(target, &info) != 0 && errno == ENOENT {
+                return WorseQueryError.targetMissing.rawValue
+            }
         }
 
         guard let groupRoot = fm.containerURL(forSecurityApplicationGroupIdentifier: group) else {
