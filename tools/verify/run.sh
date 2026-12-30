@@ -12,6 +12,7 @@ swiftc -parse-as-library -o tools/verify/verify-bin \
   "FF External/Services/GameContainer.swift" \
   "FF External/Services/GameProcess.swift" \
   "FF External/Services/AppGroups.swift" \
+  "FF External/Services/PatchPackage.swift" \
   tools/verify/Verify.swift
 
 ./tools/verify/verify-bin

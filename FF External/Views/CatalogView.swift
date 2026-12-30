@@ -483,10 +483,19 @@ struct CatalogView: View {
         status = nil
         Task {
             do {
-                try await manager.apply(name: item.name,
-                                        bundleID: item.bundleID,
-                                        containerPath: container,
-                                        replacement: ReplacementFile(relativePath: item.relativePath, data: data))
+                if let password = item.packagePassword {
+                    let package = try await Task.detached(priority: .userInitiated) {
+                        try PatchPackageReader.decode(data, password: password)
+                    }.value
+                    let rules = package.rules.map { ReplacementFile(relativePath: $0.relativePath, data: $0.data) }
+                    let bundle = package.rules.first?.bundleID ?? item.bundleID
+                    try await manager.applyRules(name: item.name, bundleID: bundle, containerPath: container, rules: rules)
+                } else {
+                    try await manager.apply(name: item.name,
+                                            bundleID: item.bundleID,
+                                            containerPath: container,
+                                            replacement: ReplacementFile(relativePath: item.relativePath, data: data))
+                }
                 status = "«\(item.name)» aplicado. Se quita desde PARCHES."
             } catch {
                 let localized = error as? LocalizedError

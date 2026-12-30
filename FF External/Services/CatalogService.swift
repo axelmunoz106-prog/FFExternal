@@ -51,6 +51,10 @@ struct CatalogItem: Codable, Identifiable, Hashable {
     let url: String?
     let bundledFile: String?
     let sample: Bool?
+    /// Contraseña cuando la tarjeta es un paquete .3105/.3106 cifrado.
+    let packagePassword: String?
+
+    var isPackage: Bool { packagePassword != nil }
 
     var gameName: String {
         bundleID.lowercased().contains("max") ? "Free Fire MAX" : "Free Fire"

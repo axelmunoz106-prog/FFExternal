@@ -13,6 +13,7 @@
 //      "FF External/Services/GameContainer.swift" \
 //      "FF External/Services/GameProcess.swift" \
 //      "FF External/Services/AppGroups.swift" \
+//      "FF External/Services/PatchPackage.swift" \
 //      tools/verify/Verify.swift
 //    tools/verify/verify-bin
 //
@@ -61,13 +62,13 @@ enum Verify {
         var published: CatalogDocument?
         do {
             bundled = try JSONDecoder().decode(CatalogDocument.self, from: Data(contentsOf: bundledURL))
-            check(bundled?.items.count == 5, "catálogo incluido decodifica con 5 tarjetas")
+            check(bundled?.items.count == 13, "catálogo incluido decodifica con 13 tarjetas")
         } catch {
             check(false, "catálogo incluido decodifica (\(error))")
         }
         do {
             published = try JSONDecoder().decode(CatalogDocument.self, from: Data(contentsOf: publishedURL))
-            check(published?.items.count == 5, "catálogo publicado decodifica con 5 tarjetas")
+            check(published?.items.count == 13, "catálogo publicado decodifica con 13 tarjetas")
         } catch {
             check(false, "catálogo publicado decodifica (\(error))")
         }
@@ -87,23 +88,23 @@ enum Verify {
             func count(_ mode: GameMode, _ category: CatalogCategory) -> Int {
                 CatalogItem.filter(items, category: category, mode: mode).count
             }
-            check(count(GameMode(bundleID: th, antenna: true), .aimbot) == 0 &&
+            check(count(GameMode(bundleID: th, antenna: true), .aimbot) == 4 &&
                   count(GameMode(bundleID: th, antenna: true), .outfits) == 1,
-                  "modo Free Fire con antena")
+                  "modo Free Fire con antena (4 AIM V1)")
             check(count(GameMode(bundleID: th, antenna: false), .aimbot) == 0 &&
                   count(GameMode(bundleID: th, antenna: false), .outfits) == 1,
                   "modo Free Fire sin antena")
-            check(count(GameMode(bundleID: max, antenna: true), .aimbot) == 1 &&
+            check(count(GameMode(bundleID: max, antenna: true), .aimbot) == 5 &&
                   count(GameMode(bundleID: max, antenna: true), .outfits) == 1 &&
                   count(GameMode(bundleID: max, antenna: true), .weapons) == 2,
-                  "modo Free Fire MAX con antena")
+                  "modo Free Fire MAX con antena (AIMBOT + 4 AIM V2)")
             check(count(GameMode(bundleID: max, antenna: false), .aimbot) == 0 &&
                   count(GameMode(bundleID: max, antenna: false), .outfits) == 1 &&
                   count(GameMode(bundleID: max, antenna: false), .weapons) == 2,
                   "modo Free Fire MAX sin antena")
-            let aimNames = CatalogItem.filter(items, category: .aimbot, mode: GameMode(bundleID: max, antenna: true))
-                .map { $0.name }
-            check(aimNames == ["AIMBOT"], "AIMBOT con antena muestra el parche de aimbot")
+            let aimNames = Set(CatalogItem.filter(items, category: .aimbot, mode: GameMode(bundleID: max, antenna: true)).map { $0.name })
+            check(aimNames == ["AIMBOT", "HS CUELLO V2", "HS DRAGG V2", "HS HEADD V2", "HS PECHO V2"],
+                  "AIMBOT con antena muestra AIMBOT y los 4 paquetes V2")
         }
 
         // 3. Hashes de los archivos publicados e igualdad con el catálogo incluido
@@ -112,15 +113,39 @@ enum Verify {
             for item in publishedItems {
                 guard let urlString = item.url,
                       let name = URL(string: urlString)?.lastPathComponent else { ok = false; continue }
-                let url = root.appendingPathComponent("catalog/files/\(name)")
+                let filesURL = root.appendingPathComponent("catalog/files/\(name)")
+                let packagesURL = root.appendingPathComponent("catalog/packages/\(name)")
+                let url = FileManager.default.fileExists(atPath: filesURL.path) ? filesURL : packagesURL
                 guard let data = try? Data(contentsOf: url) else { ok = false; continue }
                 if data.count != item.size || sha(data) != item.sha256 { ok = false }
             }
-            check(ok, "archivos publicados coinciden con tamaño y sha256")
+            check(ok, "archivos y paquetes publicados coinciden con tamaño y sha256")
             let bundledItems = bundled?.items ?? []
             let sameIDs = bundledItems.map { $0.id } == publishedItems.map { $0.id }
             let sameHashes = bundledItems.map { $0.sha256 } == publishedItems.map { $0.sha256 }
             check(sameIDs && sameHashes, "el catálogo incluido coincide con el publicado")
+        }
+
+        // 3b. Paquetes .3105 del external: se abren con la contraseña del catálogo
+        let packageURL = root.appendingPathComponent("catalog/packages/hs-headd-v2.3105")
+        if let raw = try? Data(contentsOf: packageURL) {
+            do {
+                let package = try PatchPackageReader.decode(raw, password: "moonxcheat")
+                let rule = package.rules.first
+                check(package.name == "HS HEADD V2" && package.rules.count == 1 &&
+                      rule?.bundleID == "com.dts.freefiremax" &&
+                      rule?.relativePath.hasSuffix("assetintegrator-x") == false &&
+                      rule?.relativePath == "Documents/contentcache/Compulsory/ios/gameassetbundles/avatar/assetindexer.JV5ox4JAgWmTes~2BQunuAmJqR5S8~3D" &&
+                      rule?.data.count == 46720,
+                      "el paquete .3105 HS HEADD V2 se descifra y trae su regla")
+                var rejected = false
+                do { _ = try PatchPackageReader.decode(raw, password: "otra") } catch { rejected = true }
+                check(rejected, "contraseña incorrecta rechazada")
+            } catch {
+                check(false, "el paquete .3105 se descifra (\(error))")
+            }
+        } else {
+            check(false, "falta catalog/packages/hs-headd-v2.3105")
         }
 
         // 4. Ciclo de vida de un parche sobre una carpeta de juego simulada

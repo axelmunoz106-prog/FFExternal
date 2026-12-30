@@ -37,6 +37,7 @@ se puede, se busca por inodos con `fsgetpath`.
 | `FF External/Services/WorseQuery.swift` | port en Swift del escape worse_query |
 | `FF External/Services/GameContainer.swift` | busca el juego, abre su carpeta y comprueba los datos |
 | `FF External/Services/PatchManager.swift` | aplica reemplazos con copia del original, quita un parche o restaura todo |
+| `FF External/Services/PatchPackage.swift` | abre los paquetes cifrados `.3105`/`.3106` del external de referencia |
 | `FF External/Services/CatalogService.swift` | catálogo: lectura del JSON, descarga con hash, copia local |
 | `FF External/Services/GameMode.swift` | modo de juego elegido (juego y antena) |
 | `FF External/Services/GameProcess.swift` | detecta si Free Fire o Free Fire MAX están abiertos |
@@ -84,12 +85,16 @@ filtran las tarjetas: solo aparece el juego elegido y, en AIMBOT, los parches
 de la variante con o sin antena.
 
 Dentro se ven tarjetas por categoría (AIMBOT con CABEZA/PECHO/CUELLO/DRAG,
-TRAJES, ARMAS, EXTRAS). Las tarjetas actuales usan archivos reales del external
-de referencia: el extra AIMBOT de Free Fire MAX (con antena), la skin MORDECAI
-para Free Fire y Free Fire MAX, y dos efectos de arma (GUN RAYOS RGB y GUN BLOOD
-V1). Los paquetes `.3105` cifrados del AIM por zona todavía no se aplican: la
-app aplica archivos de reemplazo directos. El catálogo es nuestro
-`FF External/Resources/Catalog.json`:
+TRAJES, ARMAS, EXTRAS). Las tarjetas usan los archivos reales del external de
+referencia: los ocho paquetes de AIM por zona (HS HEADD/PECHO/CUELLO/DRAGG en
+V2 para Free Fire MAX y V1 para Free Fire, que la app abre con la contraseña
+`moonxcheat`), el extra AIMBOT, la skin MORDECAI para los dos juegos y dos
+efectos de arma (GUN RAYOS RGB y GUN BLOOD V1). Los paquetes `.3105` son un
+formato de Moon: cabecera con un plist y el proyecto cifrado con AES-GCM
+(clave PBKDF2-SHA256 y AAD `3105PATCH/v<versión>/key/<uuid>` y
+`3105PATCH/v<versión>/payload/<uuid>`); al aplicarlos se descifran, se saca
+la regla (bundleID, ruta y archivo de reemplazo) y se aplica con respaldo.
+El catálogo es nuestro `FF External/Resources/Catalog.json`:
 cada tarjeta dice su juego, la ruta del archivo dentro del juego, el enlace de
 descarga, el tamaño y el SHA-256. Al bajar se comprueban tamaño y hash, se
 guarda en `Application Support/FFExternal/Catalog` y queda lista para APLICAR

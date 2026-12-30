@@ -189,6 +189,107 @@ struct PatchLibrary {
         return patch
     }
 
+    /// Aplica varias reglas a la vez (los paquetes .3105 traen una o más).
+    /// Comprueba choques de todas antes de tocar nada y, si falla una
+    /// escritura, devuelve los originales que ya había cambiado.
+    func applyRules(name: String,
+                    bundleID: String,
+                    containerPath: String,
+                    rules: [ReplacementFile],
+                    manifest: inout Manifest) throws -> InstalledPatch {
+        if GameProcess.isRunning(bundleID: bundleID) {
+            throw PatchError.gameRunning(GameProcess.displayName(for: bundleID))
+        }
+        guard !rules.isEmpty else { throw PatchError.emptyReplacement }
+
+        var prepared: [(path: String, data: Data)] = []
+        for rule in rules {
+            let path = try PatchLibrary.normalized(rule.relativePath)
+            guard !rule.data.isEmpty else { throw PatchError.emptyReplacement }
+            if let owner = manifest.patches.first(where: { patch in
+                patch.bundleID == bundleID && patch.files.contains { $0.relativePath == path }
+            }) {
+                throw PatchError.anotherPatchOwns(path: path, owner: owner.name)
+            }
+            if prepared.contains(where: { $0.path == path }) {
+                throw PatchError.anotherPatchOwns(path: path, owner: name)
+            }
+            prepared.append((path, rule.data))
+        }
+
+        let handle = try PatchLibrary.openAccess(containerPath)
+        defer { PatchLibrary.closeAccess(handle) }
+
+        let fm = FileManager.default
+        var originals: [Data] = []
+        for item in prepared {
+            let targetURL = URL(fileURLWithPath: containerPath).appendingPathComponent(item.path)
+            guard fm.fileExists(atPath: targetURL.path) else {
+                throw PatchError.targetMissing(item.path)
+            }
+            do {
+                originals.append(try Data(contentsOf: targetURL))
+            } catch {
+                throw PatchError.backupFailed(error.localizedDescription)
+            }
+        }
+
+        let patchID = UUID()
+        var backupURLs: [URL] = []
+        do {
+            try fm.createDirectory(at: backupsURL, withIntermediateDirectories: true)
+            for (index, _) in prepared.enumerated() {
+                let backupURL = backupsURL.appendingPathComponent("\(patchID.uuidString)-\(index).bak")
+                try originals[index].write(to: backupURL, options: .atomic)
+                backupURLs.append(backupURL)
+            }
+        } catch {
+            backupURLs.forEach { try? fm.removeItem(at: $0) }
+            throw PatchError.backupFailed(error.localizedDescription)
+        }
+
+        var written: [Int] = []
+        do {
+            for (index, item) in prepared.enumerated() {
+                let targetURL = URL(fileURLWithPath: containerPath).appendingPathComponent(item.path)
+                try item.data.write(to: targetURL, options: .atomic)
+                written.append(index)
+            }
+        } catch {
+            for index in written {
+                let targetURL = URL(fileURLWithPath: containerPath).appendingPathComponent(prepared[index].path)
+                try? originals[index].write(to: targetURL, options: .atomic)
+            }
+            backupURLs.forEach { try? fm.removeItem(at: $0) }
+            throw PatchError.writeFailed(error.localizedDescription)
+        }
+
+        let files = prepared.enumerated().map { index, item in
+            InstalledFile(relativePath: item.path,
+                          backupName: backupURLs[index].lastPathComponent,
+                          originalSize: originals[index].count)
+        }
+        let patch = InstalledPatch(id: patchID,
+                                   name: name,
+                                   bundleID: bundleID,
+                                   appliedAt: Date(),
+                                   files: files)
+        manifest.patches.append(patch)
+
+        do {
+            try save(manifest)
+        } catch {
+            for (index, item) in prepared.enumerated() {
+                let targetURL = URL(fileURLWithPath: containerPath).appendingPathComponent(item.path)
+                try? originals[index].write(to: targetURL, options: .atomic)
+            }
+            backupURLs.forEach { try? fm.removeItem(at: $0) }
+            manifest.patches.removeAll { $0.id == patchID }
+            throw PatchError.writeFailed(error.localizedDescription)
+        }
+        return patch
+    }
+
     // MARK: - Quitar y restaurar
 
     func remove(patchID: UUID, containerPath: String, manifest: inout Manifest) throws {
@@ -356,6 +457,27 @@ final class PatchManager: ObservableObject {
                                           replacement: replacement,
                                           manifest: &manifest)
             _ = patch
+            return manifest.patches
+        }.value
+        patches = updated
+    }
+
+    func applyRules(name: String,
+                    bundleID: String,
+                    containerPath: String,
+                    rules: [ReplacementFile]) async throws {
+        busy = true
+        defer { busy = false }
+
+        let library = self.library
+        let currentPatches = patches
+        let updated = try await Task.detached(priority: .userInitiated) { () -> [InstalledPatch] in
+            var manifest = PatchLibrary.Manifest(patches: currentPatches)
+            _ = try library.applyRules(name: name,
+                                       bundleID: bundleID,
+                                       containerPath: containerPath,
+                                       rules: rules,
+                                       manifest: &manifest)
             return manifest.patches
         }.value
         patches = updated
