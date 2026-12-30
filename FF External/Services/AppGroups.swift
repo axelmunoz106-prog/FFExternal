@@ -9,6 +9,7 @@
 //
 
 import Foundation
+import Darwin
 
 enum AppGroups {
     /// El que pedimos en nuestros entitlements.
@@ -32,9 +33,46 @@ enum AppGroups {
 
     private static func candidates() -> [String] {
         var list: [String] = [preferred]
+        for group in entitlementGroups() where !list.contains(group) { list.append(group) }
         for group in profileGroups() where !list.contains(group) { list.append(group) }
         return list.filter { !$0.isEmpty && !$0.contains("*") }
     }
+
+    /// Application groups con los que se firmó la app. Se leen con las
+    /// funciones privadas de Security igual que hace el external de
+    /// referencia (SecTaskCreateFromSelf + SecTaskCopyValueForEntitlement).
+    private static func entitlementGroups() -> [String] {
+        guard let security = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_NOW) else {
+            return []
+        }
+        defer { dlclose(security) }
+
+        typealias CreateFn = @convention(c) (CFAllocator?) -> OpaquePointer?
+        typealias CopyFn = @convention(c) (OpaquePointer?, CFString?, UnsafeMutableRawPointer?) -> CFTypeRef?
+
+        guard let createPtr = dlsym(security, "SecTaskCreateFromSelf"),
+              let copyPtr = dlsym(security, "SecTaskCopyValueForEntitlement") else {
+            return []
+        }
+        let create = unsafeBitCast(createPtr, to: CreateFn.self)
+        let copy = unsafeBitCast(copyPtr, to: CopyFn.self)
+
+        guard let task = create(kCFAllocatorDefault) else { return [] }
+        defer { if let unmanaged = _SecTaskRelease { unmanaged(task) } }
+        guard let value = copy(task, "com.apple.security.application-groups" as CFString, nil) else {
+            return []
+        }
+        return value as? [String] ?? []
+    }
+
+    private typealias ReleaseFn = @convention(c) (OpaquePointer?) -> Void
+
+    /// SecTaskCreateFromSelf devuelve un objeto que se suelta con CFRelease.
+    private static let _SecTaskRelease: ReleaseFn? = {
+        guard let security = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_NOW),
+              let ptr = dlsym(security, "CFRelease") else { return nil }
+        return unsafeBitCast(ptr, to: ReleaseFn.self)
+    }()
 
     /// Application groups del perfil incrustado (embedded.mobileprovision).
     private static func profileGroups() -> [String] {

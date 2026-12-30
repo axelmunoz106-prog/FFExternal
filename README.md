@@ -16,8 +16,18 @@ datos del juego (Free Fire `com.dts.freefireth` o Free Fire MAX
 escribir `Documents/contentcache/...`, que es lo que se reemplaza en los
 parches.
 
-Para que funcione, el IPA tiene que estar firmado con un App ID explícito que
-incluya el App Group `group.com.ffexternal.app` (no vale perfil wildcard).
+Para que funcione, el IPA tiene que estar firmado con un App Group: la app
+detecta cuál usar leyendo los entitlements de su propia firma y el perfil
+incrustado (igual que el external de referencia, que los lee con
+`SecTaskCopyValueForEntitlement`); el nuestro es `group.com.ffexternal.app`,
+pero sirve el que traiga el perfil (por ejemplo el de un certificado comprado).
+
+Para encontrar la carpeta del juego se hace lo mismo que el external de
+referencia: se pide permiso sobre la carpeta que contiene todos los
+contenedores (`/private/var/mobile/Containers/Data/Application`), se lee el
+bundle id en la metadata de cada uno (`.com.apple.mobile_container_manager
+.metadata.plist`, `MCMMetadataIdentifier`) y se queda el del juego; si eso no
+se puede, se busca por inodos con `fsgetpath`.
 
 ## Partes
 

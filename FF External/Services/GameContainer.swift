@@ -88,6 +88,14 @@ final class GameContainer: ObservableObject {
             return .failed("La firma no trae el App Group \(appGroup). Hay que firmar con un App ID explícito que lo incluya (mira la GUÍA DE FIRMA).")
         }
 
+        // Camino rápido, el mismo del external de referencia: pedir permiso
+        // sobre la carpeta que contiene todas las apps y leer el bundle id de
+        // cada contenedor en su metadata. Si no se puede, se busca por inodos.
+        if let path = findContainerByListing(bundleID: bundleID) {
+            defaults.set(path, forKey: cacheKey)
+            return .found(path: path)
+        }
+
         let maxInode = WorseQuery.baselineInode()
         let candidates = WorseQuery.leakPaths(under: containersRoot, maxInode: maxInode)
         guard !candidates.isEmpty else {
@@ -103,7 +111,7 @@ final class GameContainer: ObservableObject {
                 continue
             }
             opened += 1
-            let identifier = WorseQuery.containerIdentifier(atPath: path)
+            let identifier = identifier(atPath: path)
             WorseQuery.release(handle)
             if identifier == bundleID {
                 defaults.set(path, forKey: cacheKey)
@@ -117,12 +125,51 @@ final class GameContainer: ObservableObject {
         return .failed("No se encontró la carpeta de este juego. Abre el juego una vez y vuelve a intentar.")
     }
 
+    /// Bundle id dueño de una carpeta de contenedor: por xattr o por su
+    /// metadata (`.com.apple.mobile_container_manager.metadata.plist`).
+    nonisolated static func identifier(atPath path: String) -> String? {
+        if let identifier = WorseQuery.containerIdentifier(atPath: path) {
+            return identifier
+        }
+        let metadata = path + "/.com.apple.mobile_container_manager.metadata.plist"
+        guard let data = FileManager.default.contents(atPath: metadata),
+              let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any] else {
+            return nil
+        }
+        return plist["MCMMetadataIdentifier"] as? String
+    }
+
+    /// Pide permiso sobre la carpeta que contiene los contenedores de las apps
+    /// y busca la del juego leyendo la metadata de cada una.
+    private nonisolated static func findContainerByListing(bundleID: String) -> String? {
+        let parent = "/private/var/mobile/Containers/Data/Application"
+        let handle = WorseQuery.consume(path: parent, group: AppGroups.current)
+        guard handle >= 0 else { return nil }
+        defer { WorseQuery.release(handle) }
+
+        let fm = FileManager.default
+        guard let children = try? fm.contentsOfDirectory(atPath: parent) else { return nil }
+        for name in children {
+            let path = parent + "/" + name
+            var isDirectory: ObjCBool = false
+            guard fm.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue else { continue }
+            let metadata = path + "/.com.apple.mobile_container_manager.metadata.plist"
+            guard let data = fm.contents(atPath: metadata),
+                  let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any],
+                  let identifier = plist["MCMMetadataIdentifier"] as? String else { continue }
+            if identifier == bundleID { return path }
+        }
+        return nil
+    }
+
     /// La ruta guardada sigue siendo del mismo juego (no se recicló el contenedor).
     nonisolated static func containerMatches(path: String, bundleID: String) -> Bool {
         let handle = WorseQuery.consume(path: path, group: AppGroups.current)
-        guard handle >= 0 else { return false }
+        guard handle >= 0 else {
+            return false
+        }
         defer { WorseQuery.release(handle) }
-        return WorseQuery.containerIdentifier(atPath: path) == bundleID
+        return identifier(atPath: path) == bundleID
     }
 
     /// Abre la carpeta con el escape y mira si ya tiene los datos del juego.
@@ -131,7 +178,7 @@ final class GameContainer: ObservableObject {
         guard handle >= 0 else { return false }
         defer { WorseQuery.release(handle) }
 
-        guard WorseQuery.containerIdentifier(atPath: path) == bundleID else { return false }
+        guard identifier(atPath: path) == bundleID else { return false }
         return FileManager.default.fileExists(atPath: path + "/" + gameDataFolder)
     }
 }
