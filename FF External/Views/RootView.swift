@@ -7,35 +7,31 @@ import SwiftUI
 
 struct RootView: View {
     @StateObject private var store = PanelStore()
+    @State private var showSplash = true
 
     var body: some View {
         ZStack {
             PanelTheme.background.ignoresSafeArea()
 
-            switch store.phase {
-            case .checking:
+            if showSplash {
                 SplashView()
                     .transition(.opacity)
-            case .ready, .injecting, .active:
+            } else {
                 PanelHomeView()
-                    .transition(.opacity)
-            }
-
-            if store.phase == .injecting {
-                InjectingOverlay(progress: store.injectionProgress)
                     .transition(.opacity)
             }
         }
         .environmentObject(store)
         .preferredColorScheme(.dark)
-        .animation(.easeInOut(duration: 0.25), value: store.phase == .checking)
         .task {
-            await store.prepare()
+            store.start()
+            try? await Task.sleep(for: .milliseconds(1200))
+            withAnimation(.easeInOut(duration: 0.25)) {
+                showSplash = false
+            }
         }
     }
 }
-
-extension PanelPhase: Equatable {}
 
 #Preview {
     RootView()

@@ -11,7 +11,7 @@
 //      "FF External/Services/PatchManager.swift" \
 //      "FF External/Services/WorseQuery.swift" \
 //      "FF External/Services/GameContainer.swift" \
-//      "FF External/Services/ProcessMemory.swift" \
+//      "FF External/Services/GameProcess.swift" \
 //      tools/verify/Verify.swift
 //    tools/verify/verify-bin
 //
@@ -229,7 +229,7 @@ enum Verify {
         let noGroup = WorseQuery.consume(path: root.path, group: "group.com.ffexternal.app")
         check(noGroup == -1 || noGroup >= 0, "escape sin App Group devuelve -1 (o handle si lo hubiera)")
         check(WorseQuery.errorName(for: -1).contains("App Group"), "nombre de error del App Group")
-        check(!ProcessMemory.isRunning(bundleID: "com.dts.freefireth"), "detección de proceso: Free Fire no corre en la Mac")
+        check(!GameProcess.isRunning(bundleID: "com.dts.freefireth"), "detección de proceso: Free Fire no corre en la Mac")
 
         print("\n\(checks) comprobaciones, \(failures) fallos")
         exit(failures == 0 ? 0 : 1)

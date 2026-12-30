@@ -1,7 +1,0 @@
-{
-  "version": "1.0",
-  "game": "Free Fire",
-  "note": "offset es relativo a la base del ejecutable del juego; on/off son los bytes que se escriben al prender y apagar",
-  "patches": {
-  }
-}

@@ -10,7 +10,7 @@ swiftc -parse-as-library -o tools/verify/verify-bin \
   "FF External/Services/PatchManager.swift" \
   "FF External/Services/WorseQuery.swift" \
   "FF External/Services/GameContainer.swift" \
-  "FF External/Services/ProcessMemory.swift" \
+  "FF External/Services/GameProcess.swift" \
   tools/verify/Verify.swift
 
 ./tools/verify/verify-bin

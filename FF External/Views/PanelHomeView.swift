@@ -2,47 +2,107 @@
 //  PanelHomeView.swift
 //  FF External
 //
-//  Pantalla principal del panel: la lista "FUNÇÕES EXTERNAL" con sus 16
-//  interruptores, la cabecera INJECTOR y el pie con el estado de la conexión
-//  con el juego.
+//  Pantalla principal: estado real del juego y accesos al catálogo, a los
+//  parches y a la carpeta del juego.
 //
 
 import SwiftUI
 
 struct PanelHomeView: View {
     @EnvironmentObject private var store: PanelStore
-    @State private var showFloating = false
     @State private var showGameAccess = false
     @State private var showPatches = false
     @State private var showCatalog = false
+    @State private var showGuide = false
 
     var body: some View {
         VStack(spacing: 0) {
             header
 
             ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: 10) {
-                    ForEach(store.functions) { function in
-                        FunctionRow(
-                            function: function,
-                            isOn: store.enabled.contains(function.id),
-                            state: store.state(for: function)
-                        ) {
-                            store.toggle(function)
+                VStack(alignment: .leading, spacing: 14) {
+                    statusCard
+
+                    Button {
+                        showCatalog = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            ZStack {
+                                Circle()
+                                    .fill(Color.white.opacity(0.18))
+                                    .frame(width: 38, height: 38)
+                                Image(systemName: "square.grid.2x2.fill")
+                                    .font(.system(size: 15, weight: .bold))
+                                    .foregroundStyle(.white)
+                            }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("CATÁLOGO")
+                                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                                    .kerning(1)
+                                    .foregroundStyle(.white)
+                                Text("Elige tu juego y baja parches")
+                                    .font(.system(size: 10.5, weight: .medium))
+                                    .foregroundStyle(Color.white.opacity(0.75))
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(Color.white.opacity(0.8))
+                        }
+                        .padding(14)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .fill(PanelTheme.accent)
+                        )
+                        .shadow(color: PanelTheme.accent.opacity(0.45), radius: 16, y: 4)
+                    }
+                    .buttonStyle(.plain)
+
+                    HStack(spacing: 10) {
+                        shortcutButton("PARCHES", symbol: "doc.on.doc.fill") {
+                            showPatches = true
+                        }
+                        shortcutButton("CARPETA", symbol: "folder.fill") {
+                            showGameAccess = true
                         }
                     }
+
+                    Button {
+                        showGuide = true
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "questionmark.circle.fill")
+                                .font(.system(size: 12, weight: .bold))
+                            Text("GUÍA DE FIRMA CON APP GROUP")
+                                .font(.system(size: 11.5, weight: .heavy, design: .rounded))
+                                .kerning(0.6)
+                        }
+                        .foregroundStyle(PanelTheme.accentLight)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(PanelTheme.surfaceRaised)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(PanelTheme.accent.opacity(0.4), lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(.plain)
+
+                    Text("External para Free Fire · gratis y sin licencia. No toca el juego: le abre su carpeta de datos y reemplaza los archivos de cada función, con respaldo.")
+                        .font(.system(size: 10.5, weight: .medium))
+                        .foregroundStyle(PanelTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 2)
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 18)
+                .padding(.top, 4)
+                .padding(.bottom, 24)
             }
-
-            footer
         }
         .background(PanelTheme.background.ignoresSafeArea())
-        .fullScreenCover(isPresented: $showFloating) {
-            FloatingPanelView()
-                .environmentObject(store)
-        }
         .sheet(isPresented: $showGameAccess) {
             GameAccessView()
         }
@@ -52,6 +112,9 @@ struct PanelHomeView: View {
         .sheet(isPresented: $showCatalog) {
             CatalogGateView()
         }
+        .sheet(isPresented: $showGuide) {
+            SigningGuideView()
+        }
     }
 
     // MARK: - Cabecera
@@ -59,98 +122,87 @@ struct PanelHomeView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text("FUNÇÕES EXTERNAL")
+                Text("FF EXTERNAL")
                     .font(.system(size: 21, weight: .heavy, design: .rounded))
+                    .kerning(1)
                     .foregroundStyle(PanelTheme.textPrimary)
                 Spacer()
-                Text("\(store.functions.count)")
-                    .font(.system(size: 18, weight: .heavy, design: .rounded))
-                    .foregroundStyle(PanelTheme.accent)
+                Text("GRATIS")
+                    .font(.system(size: 9, weight: .heavy, design: .rounded))
+                    .kerning(0.8)
+                    .foregroundStyle(PanelTheme.online)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Capsule().stroke(PanelTheme.online.opacity(0.55), lineWidth: 1))
             }
-
-            Text("Cada opção explica de forma clara o que ela faz.")
+            Text("Funciones para Free Fire · con el juego normal instalado")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(PanelTheme.textSecondary)
-
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(PanelTheme.accent)
-                    .frame(width: 6, height: 6)
-                    .shadow(color: PanelTheme.accent, radius: 4)
-                Text("INJECTOR")
-                    .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                    .kerning(1)
-                    .foregroundStyle(PanelTheme.accentLight)
-                Spacer()
-                Text("\(store.enabled.count)/\(store.functions.count)")
-                    .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                    .foregroundStyle(PanelTheme.textSecondary)
-            }
-            .padding(.top, 10)
         }
         .padding(.horizontal, 18)
         .padding(.top, 14)
         .padding(.bottom, 12)
     }
 
-    // MARK: - Pie
+    // MARK: - Estado
 
-    private var footer: some View {
-        VStack(spacing: 10) {
-            if store.phase == .active {
-                connectedBar
-            } else {
-                if store.phase == .ready {
-                    Text(store.isDemo
-                         ? "Modo demo: el panel imita la lectura de memoria del juego."
-                         : "Abre Free Fire (el normal) y el panel se le pega solo.")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(PanelTheme.textSecondary)
-                        .multilineTextAlignment(.center)
-                }
-                connectButton
-            }
+    private var statusCard: some View {
+        VStack(alignment: .leading, spacing: 11) {
+            Text("ESTADO")
+                .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                .kerning(1)
+                .foregroundStyle(PanelTheme.accentLight)
 
-            HStack(spacing: 8) {
-                shortcutButton("CARPETA", symbol: "folder.fill") {
-                    showGameAccess = true
-                }
-                shortcutButton("PARCHES", symbol: "doc.on.doc.fill") {
-                    showPatches = true
-                }
-                shortcutButton("CATALOGO", symbol: "square.grid.2x2.fill") {
-                    showCatalog = true
-                }
-            }
-
-            HStack(spacing: 6) {
-                Text(store.isDemo ? "Demo local · sin juego" : "External · task port de Free Fire")
-                Button(store.isDemo ? "usar juego" : "probar en demo") {
-                    store.toggleDemo()
-                }
-                .foregroundStyle(PanelTheme.accent)
-            }
-            .font(.system(size: 10, weight: .medium))
-            .foregroundStyle(PanelTheme.textSecondary.opacity(0.7))
+            statusRow("Free Fire", value: store.freeFireRunning ? "ABIERTO" : "CERRADO", on: store.freeFireRunning)
+            statusRow("Free Fire MAX", value: store.freeFireMaxRunning ? "ABIERTO" : "CERRADO", on: store.freeFireMaxRunning)
+            statusRow("Carpeta del juego",
+                      value: store.containerGame.map { "\($0.uppercased()) LISTA" } ?? "SIN ABRIR",
+                      on: store.containerGame != nil)
+            statusRow("Parches activos", value: "\(store.activePatches)", on: store.activePatches > 0)
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
-        .background(PanelTheme.background)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(PanelTheme.surface)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(PanelTheme.stroke, lineWidth: 1)
+        )
     }
+
+    private func statusRow(_ title: String, value: String, on: Bool) -> some View {
+        HStack(spacing: 9) {
+            Circle()
+                .fill(on ? PanelTheme.online : PanelTheme.textSecondary.opacity(0.5))
+                .frame(width: 7, height: 7)
+                .shadow(color: on ? PanelTheme.online : .clear, radius: 4)
+            Text(title)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(PanelTheme.textPrimary)
+            Spacer(minLength: 4)
+            Text(value)
+                .font(.system(size: 10.5, weight: .heavy, design: .rounded))
+                .kerning(0.5)
+                .foregroundStyle(on ? PanelTheme.online : PanelTheme.textSecondary)
+        }
+    }
+
+    // MARK: - Accesos
 
     private func shortcutButton(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 5) {
                 Image(systemName: symbol)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: 14, weight: .bold))
                 Text(title)
-                    .font(.system(size: 9.5, weight: .heavy, design: .rounded))
+                    .font(.system(size: 10, weight: .heavy, design: .rounded))
                     .kerning(0.5)
             }
             .foregroundStyle(PanelTheme.textPrimary)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
+            .padding(.vertical, 11)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(PanelTheme.surfaceRaised)
@@ -161,68 +213,6 @@ struct PanelHomeView: View {
             )
         }
         .buttonStyle(.plain)
-    }
-
-    private var connectButton: some View {
-        Button {
-            store.retry()
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "bolt.fill")
-                Text("CONECTAR AL JUEGO")
-                    .kerning(1)
-            }
-            .font(.system(size: 14, weight: .heavy, design: .rounded))
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 15)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(PanelTheme.accent)
-            )
-            .shadow(color: PanelTheme.accent.opacity(0.45), radius: 16, y: 4)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var connectedBar: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(PanelTheme.online)
-                    .frame(width: 8, height: 8)
-                    .shadow(color: PanelTheme.online, radius: 5)
-                Text("CONECTADO")
-                    .font(.system(size: 11, weight: .heavy, design: .rounded))
-                    .kerning(1)
-                    .foregroundStyle(PanelTheme.textPrimary)
-                Text((store.gameName ?? "FREE FIRE").uppercased())
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .kerning(1)
-                    .foregroundStyle(PanelTheme.textSecondary)
-                    .lineLimit(1)
-            }
-
-            Spacer(minLength: 4)
-
-            Button {
-                showFloating = true
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "pip.enter")
-                        .font(.system(size: 12, weight: .bold))
-                    Text("MODO FLUTUANTE")
-                        .font(.system(size: 11, weight: .heavy, design: .rounded))
-                        .kerning(0.6)
-                }
-                .foregroundStyle(PanelTheme.textPrimary)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(Capsule().fill(PanelTheme.surfaceRaised))
-                .overlay(Capsule().stroke(PanelTheme.accent.opacity(0.45), lineWidth: 1))
-            }
-            .buttonStyle(.plain)
-        }
     }
 }
 

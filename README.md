@@ -1,10 +1,10 @@
 # FF External
 
 Panel external para Free Fire en iOS, **gratis y sin licencia**, hecho en
-SwiftUI. La interfaz sigue la idea del panel del video de Proxy Ios (lista
-FUNÇÕES EXTERNAL, interruptores, modo flutuante) y el método de trabajo es el
-del external de referencia x7lean / Moon X7: **reemplazo de archivos en la
-carpeta del juego**, con el juego normal instalado, sin dylib ni IPA modificado.
+SwiftUI. Es un external de verdad, con el Free Fire normal instalado, sin dylib
+ni IPA modificado: trabaja igual que el external de referencia x7lean / Moon X7,
+**reemplazando archivos dentro de la carpeta de datos del juego** y con respaldo
+del original para poder restaurarlo.
 
 ## Cómo entra al juego
 
@@ -23,11 +23,14 @@ incluya el App Group `group.com.ffexternal.app` (no vale perfil wildcard).
 
 | Carpeta | Qué es |
 | --- | --- |
-| `FF External/Views/` | pantallas: entrada, panel de funciones, modo flutuante, CARPETA DEL JUEGO, GUÍA DE FIRMA, PARCHES, CATÁLOGO |
+| `FF External/Views/` | pantallas: entrada, principal con el estado real del juego, CARPETA DEL JUEGO, GUÍA DE FIRMA, PARCHES, CATÁLOGO |
 | `FF External/Services/WorseQuery.swift` | port en Swift del escape worse_query |
 | `FF External/Services/GameContainer.swift` | busca el juego, abre su carpeta y comprueba los datos |
 | `FF External/Services/PatchManager.swift` | aplica reemplazos con copia del original, quita un parche o restaura todo |
-| `FF External/Services/PanelStore.swift` | estado del panel y de las funciones |
+| `FF External/Services/CatalogService.swift` | catálogo: lectura del JSON, descarga con hash, copia local |
+| `FF External/Services/GameMode.swift` | modo de juego elegido (juego y antena) |
+| `FF External/Services/GameProcess.swift` | detecta si Free Fire o Free Fire MAX están abiertos |
+| `FF External/Services/PanelStore.swift` | estado real de la pantalla principal |
 | `docs/como-funciona.md` | explicación del método |
 
 ## Compilar e instalar

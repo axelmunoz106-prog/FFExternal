@@ -123,8 +123,8 @@ struct PatchLibrary {
                containerPath: String,
                replacement: ReplacementFile,
                manifest: inout Manifest) throws -> InstalledPatch {
-        if ProcessMemory.isRunning(bundleID: bundleID) {
-            throw PatchError.gameRunning(ProcessMemory.displayName(for: bundleID))
+        if GameProcess.isRunning(bundleID: bundleID) {
+            throw PatchError.gameRunning(GameProcess.displayName(for: bundleID))
         }
 
         let relativePath = try PatchLibrary.normalized(replacement.relativePath)
@@ -195,8 +195,8 @@ struct PatchLibrary {
         guard let index = manifest.patches.firstIndex(where: { $0.id == patchID }) else { return }
         let patch = manifest.patches[index]
 
-        if ProcessMemory.isRunning(bundleID: patch.bundleID) {
-            throw PatchError.gameRunning(ProcessMemory.displayName(for: patch.bundleID))
+        if GameProcess.isRunning(bundleID: patch.bundleID) {
+            throw PatchError.gameRunning(GameProcess.displayName(for: patch.bundleID))
         }
 
         let handle = try PatchLibrary.openAccess(containerPath)
@@ -228,8 +228,8 @@ struct PatchLibrary {
         let patches = manifest.patches.filter { $0.bundleID == bundleID }
         guard !patches.isEmpty else { return 0 }
 
-        if ProcessMemory.isRunning(bundleID: bundleID) {
-            throw PatchError.gameRunning(ProcessMemory.displayName(for: bundleID))
+        if GameProcess.isRunning(bundleID: bundleID) {
+            throw PatchError.gameRunning(GameProcess.displayName(for: bundleID))
         }
 
         let handle = try PatchLibrary.openAccess(containerPath)
