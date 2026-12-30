@@ -76,6 +76,13 @@ PATCHES = {
     0x100135FD8: ([RET], [0xD10143FF]),             # ___33-[AppDelegate securityViolation:]_block_invoke
     0x100139DB4: ([RET], [0x6DB82BEB]),             # -[AppDelegate showBlockScreen:message:url:]
     0x100137AFC: ([RET], [0xD10243FF]),             # -[AppDelegate serverPunished:]
+    # El guardia periódico sigue registrando "binary modified or patched" y la
+    # revalidación con el servidor cierra la sesión ("That key doesn't look
+    # right"): se calla el watchdog y se salta el bloque de "session ended"
+    # (sin tocar la llamada al completion que va justo después).
+    0x100013FE8: ([RET], [0xD10383FF]),             # +[GuardManager watchdogTick]
+    0x100014478: ([RET], [0xA9BE4FF4]),             # ___28+[GuardManager watchdogTick]_block_invoke
+    0x1000197F8: ([0x1400002E], [0x540005C8]),      # b.hi -> b (salta el log "session ended")
 }
 
 
