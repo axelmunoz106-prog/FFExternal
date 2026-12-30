@@ -64,7 +64,12 @@ filtran las tarjetas: solo aparece el juego elegido y, en AIMBOT, los parches
 de la variante con o sin antena.
 
 Dentro se ven tarjetas por categoría (AIMBOT con CABEZA/PECHO/CUELLO/DRAG,
-TRAJES, ARMAS, EXTRAS). El catálogo es nuestro `FF External/Resources/Catalog.json`:
+TRAJES, ARMAS, EXTRAS). Las tarjetas actuales usan archivos reales del external
+de referencia: el extra AIMBOT de Free Fire MAX (con antena), la skin MORDECAI
+para Free Fire y Free Fire MAX, y dos efectos de arma (GUN RAYOS RGB y GUN BLOOD
+V1). Los paquetes `.3105` cifrados del AIM por zona todavía no se aplican: la
+app aplica archivos de reemplazo directos. El catálogo es nuestro
+`FF External/Resources/Catalog.json`:
 cada tarjeta dice su juego, la ruta del archivo dentro del juego, el enlace de
 descarga, el tamaño y el SHA-256. Al bajar se comprueban tamaño y hash, se
 guarda en `Application Support/FFExternal/Catalog` y queda lista para APLICAR

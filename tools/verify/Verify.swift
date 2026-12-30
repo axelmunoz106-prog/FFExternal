@@ -60,13 +60,13 @@ enum Verify {
         var published: CatalogDocument?
         do {
             bundled = try JSONDecoder().decode(CatalogDocument.self, from: Data(contentsOf: bundledURL))
-            check(bundled?.items.count == 13, "catálogo incluido decodifica con 13 tarjetas")
+            check(bundled?.items.count == 5, "catálogo incluido decodifica con 5 tarjetas")
         } catch {
             check(false, "catálogo incluido decodifica (\(error))")
         }
         do {
             published = try JSONDecoder().decode(CatalogDocument.self, from: Data(contentsOf: publishedURL))
-            check(published?.items.count == 13, "catálogo publicado decodifica con 13 tarjetas")
+            check(published?.items.count == 5, "catálogo publicado decodifica con 5 tarjetas")
         } catch {
             check(false, "catálogo publicado decodifica (\(error))")
         }
@@ -86,40 +86,29 @@ enum Verify {
             func count(_ mode: GameMode, _ category: CatalogCategory) -> Int {
                 CatalogItem.filter(items, category: category, mode: mode).count
             }
-            check(count(GameMode(bundleID: th, antenna: true), .aimbot) == 1 &&
-                  count(GameMode(bundleID: th, antenna: true), .outfits) == 1 &&
-                  count(GameMode(bundleID: th, antenna: true), .weapons) == 0,
+            check(count(GameMode(bundleID: th, antenna: true), .aimbot) == 0 &&
+                  count(GameMode(bundleID: th, antenna: true), .outfits) == 1,
                   "modo Free Fire con antena")
-            check(count(GameMode(bundleID: th, antenna: false), .aimbot) == 1 &&
+            check(count(GameMode(bundleID: th, antenna: false), .aimbot) == 0 &&
                   count(GameMode(bundleID: th, antenna: false), .outfits) == 1,
                   "modo Free Fire sin antena")
-            check(count(GameMode(bundleID: max, antenna: true), .aimbot) == 4 &&
-                  count(GameMode(bundleID: max, antenna: true), .weapons) == 1 &&
-                  count(GameMode(bundleID: max, antenna: true), .extras) == 1,
+            check(count(GameMode(bundleID: max, antenna: true), .aimbot) == 1 &&
+                  count(GameMode(bundleID: max, antenna: true), .outfits) == 1 &&
+                  count(GameMode(bundleID: max, antenna: true), .weapons) == 2,
                   "modo Free Fire MAX con antena")
-            check(count(GameMode(bundleID: max, antenna: false), .aimbot) == 4 &&
-                  count(GameMode(bundleID: max, antenna: false), .weapons) == 1,
+            check(count(GameMode(bundleID: max, antenna: false), .aimbot) == 0 &&
+                  count(GameMode(bundleID: max, antenna: false), .outfits) == 1 &&
+                  count(GameMode(bundleID: max, antenna: false), .weapons) == 2,
                   "modo Free Fire MAX sin antena")
-            let targets = CatalogItem.filter(items, category: .aimbot, mode: GameMode(bundleID: max, antenna: true))
-                .compactMap { $0.target }
-                .sorted()
-            check(targets == ["CABEZA", "CUELLO", "DRAG", "PECHO"], "AIMBOT con antena muestra los 4 objetivos")
+            let aimNames = CatalogItem.filter(items, category: .aimbot, mode: GameMode(bundleID: max, antenna: true))
+                .map { $0.name }
+            check(aimNames == ["AIMBOT"], "AIMBOT con antena muestra el parche de aimbot")
         }
 
-        // 3. Hashes de los archivos incluidos y publicados
-        if let items = bundled?.items {
+        // 3. Hashes de los archivos publicados e igualdad con el catálogo incluido
+        if let publishedItems = published?.items {
             var ok = true
-            for item in items {
-                guard let bundledFile = item.bundledFile else { ok = false; continue }
-                let url = root.appendingPathComponent("FF External/Resources/\(bundledFile)")
-                guard let data = try? Data(contentsOf: url) else { ok = false; continue }
-                if data.count != item.size || sha(data) != item.sha256 { ok = false }
-            }
-            check(ok, "archivos incluidos coinciden con tamaño y sha256")
-        }
-        if let items = published?.items {
-            var ok = true
-            for item in items {
+            for item in publishedItems {
                 guard let urlString = item.url,
                       let name = URL(string: urlString)?.lastPathComponent else { ok = false; continue }
                 let url = root.appendingPathComponent("catalog/files/\(name)")
@@ -127,6 +116,10 @@ enum Verify {
                 if data.count != item.size || sha(data) != item.sha256 { ok = false }
             }
             check(ok, "archivos publicados coinciden con tamaño y sha256")
+            let bundledItems = bundled?.items ?? []
+            let sameIDs = bundledItems.map { $0.id } == publishedItems.map { $0.id }
+            let sameHashes = bundledItems.map { $0.sha256 } == publishedItems.map { $0.sha256 }
+            check(sameIDs && sameHashes, "el catálogo incluido coincide con el publicado")
         }
 
         // 4. Ciclo de vida de un parche sobre una carpeta de juego simulada
