@@ -2,10 +2,10 @@
 //  PanelStore.swift
 //  FF External
 //
-//  Estado del panel: fase de la conexión, funciones activadas y cuáles ya
-//  quedaron aplicadas en el juego. Los cambios viajan por GameBridge hasta la
-//  dylib inyectada en Free Fire (127.0.0.1:4711); el modo demo imita la misma
-//  conversación sin juego para poder probar el panel en el simulador.
+//  Estado del panel: fase de la conexión con el juego, funciones activadas y
+//  cuáles quedaron aplicadas. El external busca el proceso de Free Fire, se
+//  le pega con su task port y escribe los parches en su memoria; el modo demo
+//  imita lo mismo sin juego para poder probar el panel en el simulador.
 //
 
 import Foundation
@@ -37,18 +37,14 @@ final class PanelStore: ObservableObject {
     let functions = PanelCatalog.functions
 
     private let defaults: UserDefaults
-    private let bridge = GameBridge()
-    private var demoTask: Task<Void, Never>?
+    private let memory = ProcessMemory()
+    private let engine = PatchEngine()
+    private var searchTask: Task<Void, Never>?
     private static let storageKey = "panel.enabled.functions"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         enabled = Set(defaults.stringArray(forKey: Self.storageKey) ?? [])
-        bridge.onEvent = { [weak self] event in
-            Task { @MainActor in
-                self?.handle(event)
-            }
-        }
     }
 
     func state(for function: PanelFunction) -> ApplyState {
@@ -64,18 +60,21 @@ final class PanelStore: ObservableObject {
         guard phase == .checking else { return }
         phase = .ready
         if !isDemo {
-            bridge.start()
+            startSearching()
         }
     }
 
-    /// Fuerza un nuevo intento de conexión con el juego.
+    /// Fuerza un nuevo intento de encontrar y abrir Free Fire.
     func retry() {
         guard !isDemo else {
             startDemo()
             return
         }
-        bridge.stop()
-        bridge.start()
+        if memory.isAttached {
+            memory.detach()
+            detachFromGame()
+        }
+        startSearching()
     }
 
     /// Alterna entre el juego real y el modo demo local.
@@ -105,80 +104,96 @@ final class PanelStore: ObservableObject {
         if isDemo {
             scheduleDemoAck(id)
         } else {
-            bridge.send(["t": "set", "id": id, "on": enabled.contains(id)])
+            applyToGame(id)
         }
     }
 
-    // MARK: - Eventos del juego
+    // MARK: - Conexión con el juego
 
-    private func handle(_ event: BridgeEvent) {
-        switch event {
-        case .connected(let game):
-            guard phase != .active else { return }
-            gameName = game
-            phase = .injecting
-            injectionProgress = 0
-            Task { @MainActor in
-                for step in 1...10 {
-                    try? await Task.sleep(for: .milliseconds(55))
-                    guard phase == .injecting else { return }
-                    injectionProgress = Double(step) / 10
+    private func startSearching() {
+        searchTask?.cancel()
+        searchTask = Task { @MainActor in
+            while !Task.isCancelled && !isDemo {
+                if memory.isAttached {
+                    if !memory.isAlive {
+                        memory.detach()
+                        detachFromGame()
+                    }
+                } else if phase == .ready, let process = ProcessMemory.findGame() {
+                    attach(to: process)
                 }
-                guard phase == .injecting else { return }
-                phase = .active
-                applied = enabled
-                syncAll()
-            }
-
-        case .disconnected:
-            gameName = nil
-            if phase == .active || phase == .injecting {
-                phase = .ready
-            }
-            applied = []
-            applying = []
-
-        case .state(let ids):
-            let active = Set(ids)
-            applied = enabled.intersection(active)
-            applying.subtract(active)
-
-        case .ack(let id, let on):
-            applying.remove(id)
-            if on && enabled.contains(id) {
-                applied.insert(id)
-            } else if !on {
-                applied.remove(id)
+                try? await Task.sleep(for: .milliseconds(900))
             }
         }
     }
 
-    private func syncAll() {
-        for id in enabled {
-            applying.insert(id)
-            if !isDemo {
-                bridge.send(["t": "set", "id": id, "on": true])
+    private func attach(to process: ProcessMemory.Process) {
+        guard memory.attach(to: process) else { return }
+        gameName = process.name
+        phase = .injecting
+        injectionProgress = 0
+        applied = []
+        applying = []
+
+        Task { @MainActor in
+            for step in 1...10 {
+                try? await Task.sleep(for: .milliseconds(55))
+                guard phase == .injecting else { return }
+                injectionProgress = Double(step) / 10
+            }
+            guard phase == .injecting else { return }
+            phase = .active
+            for id in enabled {
+                applyToGame(id)
             }
         }
-        if isDemo {
-            for id in enabled {
-                scheduleDemoAck(id)
+    }
+
+    private func detachFromGame() {
+        gameName = nil
+        if phase == .active || phase == .injecting {
+            phase = .ready
+        }
+        applied = []
+        applying = []
+    }
+
+    /// Manda una función al juego: escribe su parche y confirma con APLICADO.
+    private func applyToGame(_ id: String) {
+        let on = enabled.contains(id)
+        if !on {
+            applying.remove(id)
+            applied.remove(id)
+            if engine.hasPatch(for: id) {
+                engine.apply(identifier: id, on: false, memory: memory)
             }
+            return
+        }
+
+        applying.insert(id)
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(120))
+            guard phase == .active, enabled.contains(id) else { return }
+            let written = engine.hasPatch(for: id) ? engine.apply(identifier: id, on: true, memory: memory) : true
+            guard written else { return }
+            applying.remove(id)
+            applied.insert(id)
         }
     }
 
     // MARK: - Modo demo
 
     private func startDemo() {
-        bridge.stop()
-        demoTask?.cancel()
+        searchTask?.cancel()
+        searchTask = nil
+        if memory.isAttached { memory.detach() }
         isDemo = true
         gameName = nil
         applied = []
         applying = []
         phase = .ready
 
-        demoTask = Task { @MainActor in
+        searchTask = Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(600))
             guard isDemo, phase == .ready else { return }
             gameName = "Free Fire (demo)"
@@ -191,22 +206,22 @@ final class PanelStore: ObservableObject {
             }
             guard isDemo, phase == .injecting else { return }
             phase = .active
-            applied = enabled
             for id in enabled {
+                applying.insert(id)
                 scheduleDemoAck(id)
             }
         }
     }
 
     private func leaveDemo() {
-        demoTask?.cancel()
-        demoTask = nil
+        searchTask?.cancel()
+        searchTask = nil
         isDemo = false
         gameName = nil
         applied = []
         applying = []
         phase = .ready
-        bridge.start()
+        startSearching()
     }
 
     private func scheduleDemoAck(_ id: String) {

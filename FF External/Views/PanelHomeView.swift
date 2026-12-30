@@ -90,8 +90,8 @@ struct PanelHomeView: View {
             } else {
                 if store.phase == .ready {
                     Text(store.isDemo
-                         ? "Modo demo: el panel imita la conversación con la dylib."
-                         : "Abre Free Fire con el parche instalado: el panel se conecta solo.")
+                         ? "Modo demo: el panel imita la lectura de memoria del juego."
+                         : "Abre Free Fire (el normal) y el panel se le pega solo.")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(PanelTheme.textSecondary)
                         .multilineTextAlignment(.center)
@@ -100,7 +100,7 @@ struct PanelHomeView: View {
             }
 
             HStack(spacing: 6) {
-                Text(store.isDemo ? "Demo local · sin juego" : "127.0.0.1:4711 · FFExternalPatch")
+                Text(store.isDemo ? "Demo local · sin juego" : "External · task port de Free Fire")
                 Button(store.isDemo ? "usar juego" : "probar en demo") {
                     store.toggleDemo()
                 }
