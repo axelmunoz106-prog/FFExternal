@@ -85,7 +85,7 @@ final class GameContainer: ObservableObject {
         defaults.removeObject(forKey: cacheKey)
 
         guard FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup) != nil else {
-            return .failed("La firma no trae el App Group \(appGroup). Hay que firmar con un App ID explícito que lo incluya.")
+            return .failed("La firma no trae el App Group \(appGroup). Hay que firmar con un App ID explícito que lo incluya (mira la GUÍA DE FIRMA).")
         }
 
         let maxInode = WorseQuery.baselineInode()

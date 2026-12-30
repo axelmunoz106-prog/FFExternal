@@ -23,7 +23,7 @@ incluya el App Group `group.com.ffexternal.app` (no vale perfil wildcard).
 
 | Carpeta | Qué es |
 | --- | --- |
-| `FF External/Views/` | pantallas: entrada, panel de funciones, modo flutuante, CARPETA DEL JUEGO, PARCHES |
+| `FF External/Views/` | pantallas: entrada, panel de funciones, modo flutuante, CARPETA DEL JUEGO, GUÍA DE FIRMA, PARCHES, CATÁLOGO |
 | `FF External/Services/WorseQuery.swift` | port en Swift del escape worse_query |
 | `FF External/Services/GameContainer.swift` | busca el juego, abre su carpeta y comprueba los datos |
 | `FF External/Services/PatchManager.swift` | aplica reemplazos con copia del original, quita un parche o restaura todo |
@@ -36,7 +36,9 @@ incluya el App Group `group.com.ffexternal.app` (no vale perfil wildcard).
   de GitHub Actions.
 - Firmar el IPA con ESign/Scarlet/Sideloadly usando un App ID explícito con el
   App Group `group.com.ffexternal.app`, instalarlo, abrir el panel → **CARPETA
-  DEL JUEGO** → BUSCAR CARPETA.
+  DEL JUEGO** → BUSCAR CARPETA. Dentro de esa pantalla está la **GUÍA DE FIRMA**
+  con los pasos, cómo comprobar que la firma trae el App Group y qué hacer si
+  la app dice que falta.
 
 ## Catálogo
 

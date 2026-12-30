@@ -11,6 +11,7 @@ import SwiftUI
 struct GameAccessView: View {
     @StateObject private var container = GameContainer()
     @Environment(\.dismiss) private var dismiss
+    @State private var showGuide = false
 
     var body: some View {
         ZStack {
@@ -29,6 +30,30 @@ struct GameAccessView: View {
                         .foregroundStyle(PanelTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 4)
+
+                    Button {
+                        showGuide = true
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "questionmark.circle.fill")
+                                .font(.system(size: 12, weight: .bold))
+                            Text("GUÍA DE FIRMA CON APP GROUP")
+                                .font(.system(size: 11.5, weight: .heavy, design: .rounded))
+                                .kerning(0.6)
+                        }
+                        .foregroundStyle(PanelTheme.accentLight)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(PanelTheme.surfaceRaised)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(PanelTheme.accent.opacity(0.4), lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 16)
@@ -36,6 +61,9 @@ struct GameAccessView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .sheet(isPresented: $showGuide) {
+            SigningGuideView()
+        }
     }
 
     private var header: some View {
