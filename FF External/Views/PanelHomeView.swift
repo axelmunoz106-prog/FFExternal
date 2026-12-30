@@ -13,6 +13,7 @@ struct PanelHomeView: View {
     @EnvironmentObject private var store: PanelStore
     @State private var showFloating = false
     @State private var showGameAccess = false
+    @State private var showPatches = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -43,6 +44,9 @@ struct PanelHomeView: View {
         }
         .sheet(isPresented: $showGameAccess) {
             GameAccessView()
+        }
+        .sheet(isPresented: $showPatches) {
+            PatchesView()
         }
     }
 
@@ -103,29 +107,55 @@ struct PanelHomeView: View {
                 connectButton
             }
 
-            Button {
-                showGameAccess = true
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "folder.fill")
-                        .font(.system(size: 12, weight: .bold))
-                    Text("CARPETA DEL JUEGO")
-                        .font(.system(size: 12, weight: .heavy, design: .rounded))
-                        .kerning(0.8)
+            HStack(spacing: 10) {
+                Button {
+                    showGameAccess = true
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "folder.fill")
+                            .font(.system(size: 12, weight: .bold))
+                        Text("CARPETA DEL JUEGO")
+                            .font(.system(size: 11, weight: .heavy, design: .rounded))
+                            .kerning(0.6)
+                    }
+                    .foregroundStyle(PanelTheme.textPrimary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(PanelTheme.surfaceRaised)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(PanelTheme.accent.opacity(0.4), lineWidth: 1)
+                    )
                 }
-                .foregroundStyle(PanelTheme.textPrimary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(PanelTheme.surfaceRaised)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(PanelTheme.accent.opacity(0.4), lineWidth: 1)
-                )
+                .buttonStyle(.plain)
+
+                Button {
+                    showPatches = true
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "doc.on.doc.fill")
+                            .font(.system(size: 12, weight: .bold))
+                        Text("PARCHES")
+                            .font(.system(size: 11, weight: .heavy, design: .rounded))
+                            .kerning(0.6)
+                    }
+                    .foregroundStyle(PanelTheme.textPrimary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(PanelTheme.surfaceRaised)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(PanelTheme.accent.opacity(0.4), lineWidth: 1)
+                    )
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
 
             HStack(spacing: 6) {
                 Text(store.isDemo ? "Demo local · sin juego" : "External · task port de Free Fire")

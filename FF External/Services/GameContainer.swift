@@ -41,6 +41,13 @@ final class GameContainer: ObservableObject {
         states[game.id] ?? .unknown
     }
 
+    /// Ruta ya encontrada antes (la de la pantalla CARPETA DEL JUEGO).
+    nonisolated static func cachedPath(for bundleID: String) -> String? {
+        guard let path = UserDefaults.standard.string(forKey: "container.\(bundleID)"),
+              FileManager.default.fileExists(atPath: path) else { return nil }
+        return path
+    }
+
     func hasGameData(_ game: Game) -> Bool {
         dataReady[game.id] ?? false
     }

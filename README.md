@@ -23,9 +23,10 @@ incluya el App Group `group.com.ffexternal.app` (no vale perfil wildcard).
 
 | Carpeta | Qué es |
 | --- | --- |
-| `FF External/Views/` | pantallas: entrada, panel de funciones, modo flutuante, CARPETA DEL JUEGO |
+| `FF External/Views/` | pantallas: entrada, panel de funciones, modo flutuante, CARPETA DEL JUEGO, PARCHES |
 | `FF External/Services/WorseQuery.swift` | port en Swift del escape worse_query |
 | `FF External/Services/GameContainer.swift` | busca el juego, abre su carpeta y comprueba los datos |
+| `FF External/Services/PatchManager.swift` | aplica reemplazos con copia del original, quita un parche o restaura todo |
 | `FF External/Services/PanelStore.swift` | estado del panel y de las funciones |
 | `docs/como-funciona.md` | explicación del método |
 
@@ -36,6 +37,15 @@ incluya el App Group `group.com.ffexternal.app` (no vale perfil wildcard).
 - Firmar el IPA con ESign/Scarlet/Sideloadly usando un App ID explícito con el
   App Group `group.com.ffexternal.app`, instalarlo, abrir el panel → **CARPETA
   DEL JUEGO** → BUSCAR CARPETA.
+
+## Parches
+
+En PARCHES se elige un archivo de reemplazo desde Files; la app busca un
+archivo con ese mismo nombre dentro de `Documents/contentcache` del juego (o se
+escribe la ruta a mano), guarda una copia del original en su carpeta privada y
+escribe el reemplazo. Antes de tocar nada comprueba que el juego esté cerrado y
+que ningún otro parche ocupe ese archivo. Los parches aplicados se pueden quitar
+de uno en uno o restaurar todos.
 
 ## Créditos
 
