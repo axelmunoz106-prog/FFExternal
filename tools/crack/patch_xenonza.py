@@ -99,7 +99,7 @@ PATCHES = {
     # (modsDirectory -> [[NSBundle mainBundle] bundlePath]) y se ignoran las
     # comprobaciones de hash (los payloads del IPA no son los originales).
     0x1000053B8: ([0x90000C48, 0xF946E900, 0xD0000C49, 0xF940A121, 0x9404E0B1,
-                   0xF0000C49, 0xF946DD21, 0x1404E0AE, 0xD65F03C0], [0xA9BD57F6]),  # +[FFModEngine modsDirectory]
+                   0x9404E0B3, 0xF0000C49, 0xF946DD21, 0x1404E0AD, 0xD65F03C0], [0xA9BD57F6]),  # +[FFModEngine modsDirectory]
     0x10000668C: ([0xD503201F], [0x54000C21]),      # b.ne tras cmp #0x40 (largo del hash esperado)
     0x1000067FC: ([0xD503201F], [0x34000400]),      # cbz w0 (hash del payload != esperado) -> sigue
     0x10000C284: ([0xD503201F], [0x360013F7]),      # tbz w23 (manifest hash != signed payload) -> sigue
