@@ -71,6 +71,8 @@ PATCHES = {
     # El bloque que reventaba (unrecognized selector) es el que ejecuta
     # -[PBWallpaperFeatureController runOperationWithTitle:block:]: se anula.
     0x1000318C8: ([RET], None),                  # -[PBWallpaperFeatureController runOperationWithTitle:block:] -> ret
+    # El bloque concreto que revienta (frame 5 del stack): se anula.
+    0x100031A0C: ([RET], None),                  # ___60-[PBWallpaperFeatureController runOperationWithTitle:block:]_block_invoke -> ret
     # +[FFModEngine modsDirectory] -> [[NSBundle mainBundle] bundlePath]
     # (la última llamada es un salto, no bl+ret: si no, el ret vuelve a sí mismo)
     0x100005B00: ([0xF0000C08, 0xF946C900, 0x90000C29, 0xF947D121, 0x9404B6B5,
