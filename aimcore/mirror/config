@@ -1,0 +1,131 @@
+{
+ "version": "3.0",
+ "appName": "AIM CORE PRO",
+ "maintenance": false,
+ "deviceBanned": false,
+ "option1Name": "AIMs",
+ "option2Name": "LOCATION",
+ "option3Name": "MOD SKIN",
+ "option4Name": "LOCATION",
+ "option5Name": "EXTRA",
+ "option1Locked": false,
+ "option2Locked": false,
+ "option3Locked": false,
+ "option4Locked": false,
+ "option5Locked": false,
+ "option1Note": "",
+ "option2Note": "",
+ "notice": "",
+ "option1Slots": [
+  {
+   "id": 1,
+   "name": "HS HEADD",
+   "description": "Head aim - Free Fire & MAX",
+   "fileUrl": "",
+   "fileName": "hs-headd.zip",
+   "imageUrl": "",
+   "soundUrl": "",
+   "ffthPath": "com.dts.freefireth/Documents/contentcache/Compulsory/ios/gameassetbundles/avatar",
+   "ffmaxPath": "com.dts.freefiremax/Documents/contentcache/Compulsory/ios/gameassetbundles/avatar",
+   "tier": "premium",
+   "locked": false
+  },
+  {
+   "id": 2,
+   "name": "HS PECHO",
+   "description": "Chest aim - Free Fire & MAX",
+   "fileUrl": "",
+   "fileName": "hs-pecho.zip",
+   "imageUrl": "",
+   "soundUrl": "",
+   "ffthPath": "com.dts.freefireth/Documents/contentcache/Compulsory/ios/gameassetbundles/avatar",
+   "ffmaxPath": "com.dts.freefiremax/Documents/contentcache/Compulsory/ios/gameassetbundles/avatar",
+   "tier": "premium",
+   "locked": false
+  },
+  {
+   "id": 3,
+   "name": "HS CUELLO",
+   "description": "Neck aim - Free Fire & MAX",
+   "fileUrl": "",
+   "fileName": "hs-cuello.zip",
+   "imageUrl": "",
+   "soundUrl": "",
+   "ffthPath": "com.dts.freefireth/Documents/contentcache/Compulsory/ios/gameassetbundles/avatar",
+   "ffmaxPath": "com.dts.freefiremax/Documents/contentcache/Compulsory/ios/gameassetbundles/avatar",
+   "tier": "premium",
+   "locked": false
+  },
+  {
+   "id": 4,
+   "name": "HS DRAGG",
+   "description": "Drag aim - Free Fire & MAX",
+   "fileUrl": "",
+   "fileName": "hs-dragg.zip",
+   "imageUrl": "",
+   "soundUrl": "",
+   "ffthPath": "com.dts.freefireth/Documents/contentcache/Compulsory/ios/gameassetbundles/avatar",
+   "ffmaxPath": "com.dts.freefiremax/Documents/contentcache/Compulsory/ios/gameassetbundles/avatar",
+   "tier": "premium",
+   "locked": false
+  },
+  {
+   "id": 5,
+   "name": "AIMBOT",
+   "description": "Aimbot - Free Fire MAX",
+   "fileUrl": "",
+   "fileName": "aimbot.zip",
+   "imageUrl": "",
+   "soundUrl": "",
+   "ffthPath": "com.dts.freefireth/Documents/contentcache/Compulsory/ios/gameassetbundles/avatar",
+   "ffmaxPath": "com.dts.freefiremax/Documents/contentcache/Compulsory/ios/gameassetbundles/avatar",
+   "tier": "premium",
+   "locked": false
+  }
+ ],
+ "option2Slots": [],
+ "option3Slots": [
+  {
+   "id": 6,
+   "name": "MORDECAI",
+   "description": "Mordecai skin - Free Fire & MAX",
+   "fileUrl": "",
+   "fileName": "mordecai.zip",
+   "imageUrl": "",
+   "soundUrl": "",
+   "ffthPath": "com.dts.freefireth/Documents/contentcache/Optional/ios/optionalavatarres/gameassetbundles",
+   "ffmaxPath": "com.dts.freefiremax/Documents/contentcache/Optional/ios/optionalavatarres/gameassetbundles",
+   "tier": "premium",
+   "locked": false
+  }
+ ],
+ "option4Slots": [],
+ "option5Slots": [
+  {
+   "id": 7,
+   "name": "GUN RAYOS RGB",
+   "description": "RGB weapon rays - Free Fire MAX",
+   "fileUrl": "",
+   "fileName": "gun-rayos-rgb.zip",
+   "imageUrl": "",
+   "soundUrl": "",
+   "ffthPath": "com.dts.freefireth/Documents/contentcache/Optional/ios/gameassetbundles",
+   "ffmaxPath": "com.dts.freefiremax/Documents/contentcache/Optional/ios/gameassetbundles",
+   "tier": "premium",
+   "locked": false
+  },
+  {
+   "id": 8,
+   "name": "GUN BLOOD V1",
+   "description": "Blood weapon effect - Free Fire MAX",
+   "fileUrl": "",
+   "fileName": "gun-blood-v1.zip",
+   "imageUrl": "",
+   "soundUrl": "",
+   "ffthPath": "com.dts.freefireth/Documents/contentcache/Optional/ios/gameassetbundles",
+   "ffmaxPath": "com.dts.freefiremax/Documents/contentcache/Optional/ios/gameassetbundles",
+   "tier": "premium",
+   "locked": false
+  }
+ ]
+}
