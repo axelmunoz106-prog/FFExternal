@@ -59,8 +59,9 @@ PATCHES = {
     0x10000BC78: ([NOP], [0x54000741]),          # b.ne largo del hash esperado (apply)
     0x10000BD08: ([0x1400000D], [0x370001A8]),   # tbnz w8 -> b: "Payload hash mismatch" aceptado
     # +[FFModEngine modsDirectory] -> [[NSBundle mainBundle] bundlePath]
+    # (la última llamada es un salto, no bl+ret: si no, el ret vuelve a sí mismo)
     0x100005B00: ([0xF0000C08, 0xF946C900, 0x90000C29, 0xF947D121, 0x944B6B5,
-                   0xD0000C29, 0xF9467521, 0x944B6B2, 0xD65F03C0], [0xD10183FF]),
+                   0xD0000C29, 0xF9467521, 0x144B6B2, 0xD65F03C0], [0xD10183FF]),
 }
 
 PAYLOAD_NAMES = ["neck", "drag", "body", "head", "necka", "draga", "bodya", "heada", "ABN", "TC"]
