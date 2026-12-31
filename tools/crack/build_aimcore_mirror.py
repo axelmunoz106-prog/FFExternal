@@ -44,18 +44,21 @@ MORDECAI_MAX = "optionalab_avatar_66.PB9xjBkeW6coem1hSCiGvokg7O8~3D"
 SHADERS_MAX = "shaders.LJHS8Eq~2BbINXb70pCKJXKATCqWI~3D"
 
 # (opción, id, nombre, descripción, carpeta, [(archivo dentro del juego, carga)])
+# La app filtra por el texto: en Free Fire oculta los slots cuyo nombre o
+# descripción contenga "MAX" (también " MAX"/"FFMAX") y en Free Fire MAX
+# oculta los que contengan "FFTH" o "NORMAL".
 SLOTS = [
-    (1, 1, "HS HEADD", "Head aim - Free Fire & MAX", AVATAR, [
+    (1, 1, "HS HEADD", "Head aim - Free Fire", AVATAR, [
         (IDX_FF, "hs-headd-v1_0.bin"), (IDX_MAX, "hs-headd-v2_0.bin")]),
-    (1, 2, "HS PECHO", "Chest aim - Free Fire & MAX", AVATAR, [
+    (1, 2, "HS PECHO", "Chest aim - Free Fire", AVATAR, [
         (IDX_FF, "hs-pecho-v1_0.bin"), (IDX_MAX, "hs-pecho-v2_0.bin")]),
-    (1, 3, "HS CUELLO", "Neck aim - Free Fire & MAX", AVATAR, [
+    (1, 3, "HS CUELLO", "Neck aim - Free Fire", AVATAR, [
         (IDX_FF, "hs-cuello-v1_0.bin"), (IDX_MAX, "hs-cuello-v2_0.bin")]),
-    (1, 4, "HS DRAGG", "Drag aim - Free Fire & MAX", AVATAR, [
+    (1, 4, "HS DRAGG", "Drag aim - Free Fire", AVATAR, [
         (IDX_FF, "hs-drag-v1_0.bin"), (IDX_MAX, "hs-drag-v2_0.bin")]),
-    (1, 5, "AIMBOT", "Aimbot - Free Fire MAX", AVATAR, [
+    (1, 5, "AIMBOT MAX", "Aimbot - Free Fire MAX", AVATAR, [
         (IDX_MAX, "aimbot-ffmax.bin")]),
-    (3, 6, "MORDECAI", "Mordecai skin - Free Fire & MAX", SKINS, [
+    (3, 6, "MORDECAI", "Mordecai skin - Free Fire", SKINS, [
         (MORDECAI_FF, "mordecai-ff.bin"), (MORDECAI_MAX, "mordecai-max.bin")]),
     (5, 7, "GUN RAYOS RGB", "RGB weapon rays - Free Fire MAX", SHADERS, [
         (SHADERS_MAX, "rayos-rgb.bin")]),

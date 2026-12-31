@@ -20,7 +20,7 @@
   {
    "id": 1,
    "name": "HS HEADD",
-   "description": "Head aim - Free Fire & MAX",
+   "description": "Head aim - Free Fire",
    "fileUrl": "",
    "fileName": "hs-headd.zip",
    "imageUrl": "",
@@ -33,7 +33,7 @@
   {
    "id": 2,
    "name": "HS PECHO",
-   "description": "Chest aim - Free Fire & MAX",
+   "description": "Chest aim - Free Fire",
    "fileUrl": "",
    "fileName": "hs-pecho.zip",
    "imageUrl": "",
@@ -46,7 +46,7 @@
   {
    "id": 3,
    "name": "HS CUELLO",
-   "description": "Neck aim - Free Fire & MAX",
+   "description": "Neck aim - Free Fire",
    "fileUrl": "",
    "fileName": "hs-cuello.zip",
    "imageUrl": "",
@@ -59,7 +59,7 @@
   {
    "id": 4,
    "name": "HS DRAGG",
-   "description": "Drag aim - Free Fire & MAX",
+   "description": "Drag aim - Free Fire",
    "fileUrl": "",
    "fileName": "hs-dragg.zip",
    "imageUrl": "",
@@ -71,7 +71,7 @@
   },
   {
    "id": 5,
-   "name": "AIMBOT",
+   "name": "AIMBOT MAX",
    "description": "Aimbot - Free Fire MAX",
    "fileUrl": "",
    "fileName": "aimbot.zip",
@@ -88,7 +88,7 @@
   {
    "id": 6,
    "name": "MORDECAI",
-   "description": "Mordecai skin - Free Fire & MAX",
+   "description": "Mordecai skin - Free Fire",
    "fileUrl": "",
    "fileName": "mordecai.zip",
    "imageUrl": "",

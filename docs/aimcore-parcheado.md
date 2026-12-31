@@ -47,6 +47,12 @@ Pestañas y opciones (la app mapea así los slots):
 | EXTRA | `option5Slots` (`/slot-file/5/<id>`) |
 | SYSTEM | no lleva slots |
 
+La app filtra los slots por el texto: en modo Free Fire oculta los que tengan
+`MAX` (o ` MAX` / `FFMAX`) en el nombre o la descripción, y en modo Free Fire
+MAX oculta los que tengan `FFTH` o `NORMAL`. Por eso las descripciones de los
+mods que sirven para los dos juegos no dicen `MAX`, y los de solo Free Fire MAX
+(AIMBOT MAX, GUN RAYOS RGB, GUN BLOOD V1) sí lo dicen y solo salen en ese modo.
+
 `aimcore/mirror` contiene `config`, `verify` y `slot-file/<opción>/<id>` (un
 ZIP por slot). `tools/crack/build_aimcore_mirror.py` arma esos archivos.
 
