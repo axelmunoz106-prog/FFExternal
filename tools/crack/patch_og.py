@@ -64,6 +64,10 @@ PATCHES = {
     # El refresco de config (configPushed:/XZUpdater) entra en el refresco de
     # tarjetas GlassCard y lanzaba unrecognized selector: se ignora el aviso.
     0x10012B6D0: ([RET], None),                  # -[AppDelegate configPushed:] -> ret
+    # El refresco de config del updater (XZUpdater -> GlassCard/PBWallpaper) es
+    # el que suelta el unrecognized selector en iOS 27: se desactiva aunque se
+    # siga descargando la config (ServerAPI la guarda igual).
+    0x1000EA300: ([RET], None),                  # +[XZUpdater handleConfigUpdate:required:] -> ret
     # +[FFModEngine modsDirectory] -> [[NSBundle mainBundle] bundlePath]
     # (la última llamada es un salto, no bl+ret: si no, el ret vuelve a sí mismo)
     0x100005B00: ([0xF0000C08, 0xF946C900, 0x90000C29, 0xF947D121, 0x9404B6B5,
