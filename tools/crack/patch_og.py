@@ -68,6 +68,9 @@ PATCHES = {
     # el que suelta el unrecognized selector en iOS 27: se desactiva aunque se
     # siga descargando la config (ServerAPI la guarda igual).
     0x1000EA300: ([RET], None),                  # +[XZUpdater handleConfigUpdate:required:] -> ret
+    # El bloque que reventaba (unrecognized selector) es el que ejecuta
+    # -[PBWallpaperFeatureController runOperationWithTitle:block:]: se anula.
+    0x1000318C8: ([RET], None),                  # -[PBWallpaperFeatureController runOperationWithTitle:block:] -> ret
     # +[FFModEngine modsDirectory] -> [[NSBundle mainBundle] bundlePath]
     # (la última llamada es un salto, no bl+ret: si no, el ret vuelve a sí mismo)
     0x100005B00: ([0xF0000C08, 0xF946C900, 0x90000C29, 0xF947D121, 0x9404B6B5,
