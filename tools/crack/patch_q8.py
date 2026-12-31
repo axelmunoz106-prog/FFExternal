@@ -1,31 +1,32 @@
 #!/usr/bin/env python3
-"""Parchea Q8 GLOBAL SERVERS EXTERNAL (Q8 / 3105.app 2.0 build 8, arm64) para
-que acepte cualquier llave (p. ej. "1") como licencia permanente.
+"""Parchea Q8 GLOBAL SERVERS EXTERNAL (Q8-DEFAULT, 3105.app 2.0 build 8, arm64)
+para que acepte cualquier llave (p. ej. "1") como licencia permanente y para
+que el interruptor remoto del servidor no borre el estado.
 
-La app valida la llave contra https://ipa.gamingtools.fun/api/v1/auth/verify
-(POST JSON {key, device_id, ...}) con su KeyAuthService (Swift). El servidor
-contesta 401 {"status":"invalid","message":"Invalid license key..."} para una
-llave que no tiene, y la app exige dos cosas para darla por buena: statusCode
-200 y que el campo "status" de la respuesta sea "valid". Se fuerzan las dos
-en los dos sitios que verifican:
+La app valida la llave con su KeyAuthService (Swift) contra
+https://ipa.gamingtools.fun/api/v1/auth/verify (POST JSON {key, device_id,
+device_model, os_version, ipa_code}). El servidor contesta 401
+{"status":"invalid","message":"Invalid license key..."} a una llave que no
+tiene, y el cliente exige dos cosas para darla por buena: statusCode == 200 y
+que el campo status de la respuesta sea "valid". Se fuerzan las dos en los dos
+sitios que verifican:
 
   * KeyAuthService.verifyKey(_:) (botón Login):
-      - 0x1001625F8: cbnz w23 (statusCode == 200) -> b 0x1001628F0 (siempre
-        entra a comparar el status, aunque el servidor responda 401).
-      - 0x100162938: tbz w21 (status == "valid") -> nop (siempre sigue por el
-        camino bueno: guarda la llave, isAuthenticated = true, "License
-        Verified! Access Granted" y el hash de integridad del servicio).
+      - 0x100204E70: b.eq (statusCode == 200) -> b 0x100204ED4.
+      - 0x100204F70: tbnz w0 (status == "valid") -> b 0x100204FD0.
   * KeyAuthService.checkLicenseExpiryAndStatus() (revisión periódica):
-      - 0x100167EB8: cbnz w23 (statusCode == 200) -> b 0x1001681F4.
-      - 0x100168280: tbz w21 (status == "valid") -> nop (así no llama a
-        logout() y devuelve true).
+      - 0x100211F34: b.eq (statusCode == 200) -> b 0x100211F88.
+      - 0x100212014: tbnz w0 (status == "valid") -> b 0x100212064.
 
-Al seguir el camino bueno sin "expires_at" en la respuesta, la fecha de
-caducidad queda vacía y checkLocalExpiry() la trata como permanente; el hash
-que valida validateRuntimeIntegrity() se calcula con la llave y el dispositivo
-en el propio camino bueno, así que la integridad de la app sigue cuadrando.
-No se toca nada más: el resto (ajustes, funciones, motor 3105, .3105 patches)
-queda igual.
+Al seguir el camino bueno sin "expires_at" en la respuesta la caducidad queda
+vacía y checkLocalExpiry() la trata como permanente; el hash que valida
+validateRuntimeIntegrity() se calcula en el propio camino bueno con la llave y
+el dispositivo, así que sigue cuadrando.
+
+Además se anula el "kill switch" del servidor: SecurityShield.executeRemoteKill
+borra q8.license_key / q8.expires_at / q8.auth_mode y marca
+q8.kill_switch_active cuando /api/v1/settings trae kill_switch. Se reemplaza su
+primera instrucción por ret (0x1000F323C).
 
 Uso: patch_q8.py entrada.ipa salida.ipa
 """
@@ -38,18 +39,20 @@ import zipfile
 TEXT_BIAS = 0x100000000
 BIN_NAME = "Payload/3105.app/3105"
 
-NOP = 0xD503201F
+RET = 0xD65F03C0
 
 # dirección -> (palabra nueva, palabra original esperada)
 PATCHES = {
-    # verifyKey: cbnz w23 (HTTP 200) -> b: siempre al chequeo de status
-    0x1001625F8: (0x140000BE, 0x350017D7),
-    # verifyKey: tbz w21 (status == "valid") -> nop: siempre éxito
-    0x100162938: (NOP, 0x3607E675),
-    # checkLicenseExpiryAndStatus: cbnz w23 (HTTP 200) -> b
-    0x100167EB8: (0x140000CF, 0x350019F7),
-    # checkLicenseExpiryAndStatus: tbz w21 (status == "valid") -> nop
-    0x100168280: (NOP, 0x3607E235),
+    # verifyKey: b.eq (HTTP 200) -> b: siempre entra al chequeo de status
+    0x100204E70: (0x14000019, 0x54000320),
+    # verifyKey: tbnz w0 (status == "valid") -> b: siempre camino bueno
+    0x100204F70: (0x14000018, 0x37000300),
+    # checkLicenseExpiryAndStatus: b.eq (HTTP 200) -> b
+    0x100211F34: (0x14000015, 0x540002A0),
+    # checkLicenseExpiryAndStatus: tbnz w0 (status == "valid") -> b
+    0x100212014: (0x14000014, 0x37000280),
+    # SecurityShield.executeRemoteKill: ret (no borra el estado)
+    0x1000F323C: (RET, 0xD10303FF),
 }
 
 
