@@ -166,6 +166,21 @@ para Free Fire MAX); MORDECAI, GUN RAYOS RGB y GUN BLOOD V1 salen de
 | GUN RAYOS RGB | no | sí |
 | GUN BLOOD V1 | no | sí |
 
+## PROXY VIP VN
+
+Configuración y certificado listos para el proxy de Free Fire `proxyvip.click`
+(Happ): `catalog/proxyvip/PROXY-VIP-VN.json` y
+`catalog/proxyvip/mitmproxy-ca-cert.pem`. El proxy es un mitmproxy en
+`103.69.96.215:2005` y **el acceso depende de la IP**: sin una key activada,
+todo HTTPS que no sea `*.proxyvip.click` devuelve 403 «IP chưa được cấp phép»
+(HTTP en claro sí pasa). La configuración y el certificado se sacan gratis de
+la web (`/api/client/happ-sub` con User-Agent de Happ y `/api/mitm-cert/download`),
+y hay keys gratis de 1 hora en `serveripa.proxyvip.click/getkey` (2 por IP al
+día, detrás del acortador vietnamita layma.net) que se activan con
+`POST /submit`. `tools/crack/proxyvip_activate.py` consulta el estado, pide el
+link de la key y la activa en la IP actual. Todo el análisis y lo que se probó
+está en `docs/proxyvip-parcheado.md`.
+
 ## Parches
 
 En PARCHES se elige un archivo de reemplazo desde Files; la app busca un

@@ -1,0 +1,224 @@
+{
+  "remarks": "PROXY VIP VN",
+  "log": {
+    "loglevel": "none",
+    "access": "none",
+    "error": "none",
+    "dnsLog": false
+  },
+  "dns": {
+    "hosts": {
+      "cdn.garenanow.com": "23.32.91.48",
+      "cloudflare-dns.com": "1.1.1.1",
+      "core-ak.freefiremobile.com": "23.32.91.41",
+      "core-aw.freefiremobile.com": "3.175.214.8",
+      "core-gmc.freefiremobile.com": "34.126.239.123",
+      "dl-core.cdn.freefiremobile.com": "34.126.236.75",
+      "dl-tata.freefireind.in": "64.185.181.238",
+      "dl.ak.freefiremobile.com": "23.53.6.105",
+      "dl.aw.freefiremobile.com": "18.65.14.58",
+      "dl.castle.freefiremobile.com": "23.32.91.41",
+      "dl.cdn.freefiremobile.com": "23.49.104.214",
+      "dl.dir.freefiremobile.com": "13.35.163.16",
+      "dl.garenanow.com": "23.49.104.210",
+      "dl.gmc.freefiremobile.com": "34.104.35.84",
+      "dns.google": "8.8.8.8",
+      "domain:adjust.com": "127.0.0.1",
+      "domain:app-analytics-services.com": "127.0.0.1",
+      "domain:app-measurement.com": "127.0.0.1",
+      "domain:appsflyer.com": "127.0.0.1",
+      "domain:appsflyersdk.com": "127.0.0.1",
+      "version.common.redflamenco.com": "202.81.119.7",
+      "version.ffmax.pencilorange.com": "202.81.119.6",
+      "version.ffmax.purplevioleto.com": "202.81.119.9",
+      "version.ggwhitehawk.com": "202.81.119.14",
+      "vnversion.ggpinkpenguin.com": "202.81.119.4",
+      "vnversion.ppmainecoonghj.com": "202.81.119.14"
+    },
+    "queryStrategy": "UseIPv4",
+    "servers": [
+      "https://cloudflare-dns.com/dns-query",
+      {
+        "address": "8.8.8.8",
+        "port": 53,
+        "domains": [
+          "domain:apple.com",
+          "domain:icloud.com",
+          "domain:mzstatic.com",
+          "domain:aaplimg.com",
+          "domain:apple-dns.net",
+          "domain:cdn-apple.com",
+          "domain:digicert.com",
+          "domain:lencr.org",
+          "domain:pki.goog",
+          "domain:entrust.net",
+          "domain:cloudflare-dns.com",
+          "domain:one.one.one.one",
+          "domain:dns.google",
+          "domain:dns.quad9.net",
+          "domain:100067.connect.garena.com",
+          "domain:100067.msdk.garena.com",
+          "domain:client.freefiremobile.com",
+          "domain:auth.garena.com",
+          "domain:sso.garena.com",
+          "domain:garena.vn",
+          "full:garena.com",
+          "domain:www.garena.com",
+          "domain:facebook.com",
+          "domain:fbcdn.net",
+          "domain:accounts.google.com",
+          "domain:google.com",
+          "domain:gstatic.com",
+          "domain:zalo.me",
+          "domain:zaloapp.com"
+        ]
+      }
+    ]
+  },
+  "inbounds": [
+    {
+      "tag": "socks-in",
+      "port": 10808,
+      "listen": "127.0.0.1",
+      "protocol": "socks",
+      "settings": {
+        "auth": "noauth",
+        "udp": true
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "tls",
+          "quic",
+          "http"
+        ],
+        "domainsExcluded": [],
+        "metadataOnly": false,
+        "routeOnly": true
+      }
+    },
+    {
+      "tag": "socks-direct",
+      "port": 10820,
+      "listen": "127.0.0.1",
+      "protocol": "socks",
+      "settings": {
+        "auth": "noauth",
+        "udp": true
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "tls",
+          "quic",
+          "http"
+        ],
+        "domainsExcluded": [],
+        "metadataOnly": false,
+        "routeOnly": true
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "proxy",
+      "protocol": "http",
+      "settings": {
+        "servers": [
+          {
+            "address": "103.69.96.215",
+            "port": 2005,
+            "user": "happ",
+            "pass": "AHW4K2-ZoQdS_OoJZTJbhYwJhZe2nXjv"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "direct",
+      "protocol": "freedom"
+    },
+    {
+      "tag": "block",
+      "protocol": "blackhole"
+    }
+  ],
+  "routing": {
+    "domainStrategy": "AsIs",
+    "rules": [
+      {
+        "type": "field",
+        "inboundTag": [
+          "socks-direct"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "ip": [
+          "geoip:private"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "port": 53,
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "port": 443,
+        "network": "udp",
+        "outboundTag": "block"
+      },
+      {
+        "type": "field",
+        "network": "udp",
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "domain:adjust.com",
+          "domain:app-analytics-services.com",
+          "domain:app-measurement.com",
+          "domain:appsflyer.com",
+          "domain:appsflyersdk.com"
+        ],
+        "outboundTag": "block"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "domain:freefiremobile.com",
+          "domain:ggpolarbear.com",
+          "domain:ggwhitehawk.com",
+          "domain:ggblueshark.com",
+          "domain:ggpinkpenguin.com",
+          "domain:ppmainecoonghj.com",
+          "domain:redflamenco.com",
+          "domain:purplevioleto.com",
+          "domain:pencilorange.com",
+          "domain:ggbluefox.com",
+          "domain:mocoindia.com",
+          "domain:freefireind.in",
+          "domain:wildflamestudio.com",
+          "domain:garenanow.com"
+        ],
+        "outboundTag": "proxy"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "domain:proxyvip.click"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "network": "tcp",
+        "outboundTag": "proxy"
+      }
+    ]
+  }
+}
