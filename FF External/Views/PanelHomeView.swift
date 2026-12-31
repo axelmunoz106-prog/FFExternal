@@ -14,6 +14,7 @@ struct PanelHomeView: View {
     @State private var showPatches = false
     @State private var showCatalog = false
     @State private var showGuide = false
+    @State private var showInjector = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -24,23 +25,23 @@ struct PanelHomeView: View {
                     statusCard
 
                     Button {
-                        showCatalog = true
+                        showInjector = true
                     } label: {
                         HStack(spacing: 12) {
                             ZStack {
                                 Circle()
                                     .fill(Color.white.opacity(0.18))
                                     .frame(width: 38, height: 38)
-                                Image(systemName: "square.grid.2x2.fill")
+                                Image(systemName: "scope")
                                     .font(.system(size: 15, weight: .bold))
                                     .foregroundStyle(.white)
                             }
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("CATÁLOGO")
+                                Text("AIMBODY")
                                     .font(.system(size: 14, weight: .heavy, design: .rounded))
                                     .kerning(1)
                                     .foregroundStyle(.white)
-                                Text("Elige tu juego y baja parches")
+                                Text("Enciende y apaga los mods de un toque")
                                     .font(.system(size: 10.5, weight: .medium))
                                     .foregroundStyle(Color.white.opacity(0.75))
                             }
@@ -55,6 +56,44 @@ struct PanelHomeView: View {
                                 .fill(PanelTheme.accent)
                         )
                         .shadow(color: PanelTheme.accent.opacity(0.45), radius: 16, y: 4)
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        showCatalog = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            ZStack {
+                                Circle()
+                                    .fill(PanelTheme.accent.opacity(0.18))
+                                    .frame(width: 38, height: 38)
+                                Image(systemName: "square.grid.2x2.fill")
+                                    .font(.system(size: 15, weight: .bold))
+                                    .foregroundStyle(PanelTheme.accentLight)
+                            }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("CATÁLOGO")
+                                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                                    .kerning(1)
+                                    .foregroundStyle(PanelTheme.textPrimary)
+                                Text("Elige tu juego y baja parches")
+                                    .font(.system(size: 10.5, weight: .medium))
+                                    .foregroundStyle(PanelTheme.textSecondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(PanelTheme.textSecondary)
+                        }
+                        .padding(14)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .fill(PanelTheme.surfaceRaised)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .stroke(PanelTheme.accent.opacity(0.4), lineWidth: 1)
+                        )
                     }
                     .buttonStyle(.plain)
 
@@ -111,6 +150,9 @@ struct PanelHomeView: View {
         }
         .sheet(isPresented: $showCatalog) {
             CatalogGateView()
+        }
+        .sheet(isPresented: $showInjector) {
+            InjectorView(onClose: { showInjector = false })
         }
         .sheet(isPresented: $showGuide) {
             SigningGuideView()

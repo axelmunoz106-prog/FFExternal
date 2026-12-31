@@ -39,6 +39,9 @@ se puede, se busca por inodos con `fsgetpath`.
 | `FF External/Services/PatchManager.swift` | aplica reemplazos con copia del original, quita un parche o restaura todo |
 | `FF External/Services/PatchPackage.swift` | abre los paquetes cifrados `.3105`/`.3106` del external de referencia |
 | `FF External/Services/CatalogService.swift` | catálogo: lectura del JSON, descarga con hash, copia local |
+| `FF External/Services/InjectorService.swift` | AIMBODY: mods con interruptor (baja el archivo, respalda el original y lo escribe en el juego) |
+| `FF External/Views/InjectorView.swift` | pantalla AIMBODY |
+| `aimbody/config.json` | lista de mods de AIMBODY y archivos por juego |
 | `FF External/Services/GameMode.swift` | modo de juego elegido (juego y antena) |
 | `FF External/Services/GameProcess.swift` | detecta si Free Fire o Free Fire MAX están abiertos |
 | `FF External/Services/PanelStore.swift` | estado real de la pantalla principal |
@@ -135,6 +138,33 @@ Al abrir el catálogo la app lee ese JSON; si no hay conexión o el enlace falla
 se queda con la última copia guardada en la app (o con el `Catalog.json` que va
 dentro) y lo avisa. La pantalla muestra la fecha de la última actualización y el
 botón RECARGAR para volver a intentarlo.
+
+## AIMBODY
+
+Nuestro propio inyector con interruptores, dentro de la app. Se abre desde el
+botón AIMBODY de la pantalla principal: se elige FREE FIRE o FREE FIRE MAX y
+cada mod se enciende o se apaga con su switch. Al encenderlo se baja su
+archivo (si no estaba guardado), se guarda el original en la app y se escribe
+en la carpeta del juego; al apagarlo se deja el juego como estaba. Solo puede
+haber un mod activo por archivo y el juego tiene que estar cerrado.
+
+La lista sale de `aimbody/config.json` (y de la copia que trae la app en
+`FF External/Resources/InjectorConfig.json`): cada mod dice su archivo por
+juego, la ruta dentro del contenedor del juego, el enlace, el tamaño y el
+SHA-256. Los archivos de los AIM (AIMBODY, HEADSHOT, NECK, DRAG) están en
+`aimbody/files/` y son los mismos parches del catálogo (V1 para Free Fire, V2
+para Free Fire MAX); MORDECAI, GUN RAYOS RGB y GUN BLOOD V1 salen de
+`catalog/files/`.
+
+| Mod | Free Fire | Free Fire MAX |
+| --- | --- | --- |
+| AIMBODY | sí | sí |
+| HEADSHOT | sí | sí |
+| NECK | sí | sí |
+| DRAG | sí | sí |
+| MORDECAI | sí | sí |
+| GUN RAYOS RGB | no | sí |
+| GUN BLOOD V1 | no | sí |
 
 ## Parches
 

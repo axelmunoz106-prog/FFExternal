@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "mods": [
+    {
+      "id": "aimbody",
+      "name": "AIMBODY",
+      "desc": "Aim al cuerpo",
+      "files": [
+        {
+          "game": "freefire",
+          "path": "Documents/contentcache/Compulsory/ios/gameassetbundles/avatar/assetindexer.dPZCmLmuumo4oaLW5H6oNbHz1EI~3D",
+          "url": "https://raw.githubusercontent.com/axelmunoz106-prog/FFExternal/main/aimbody/files/aimbody-ff.bin",
+          "size": 46192,
+          "sha256": "2782f35384feb89a07be0d60305fdea46680352be01a1c0921a76bbe5cb1ccb0"
+        },
+        {
+          "game": "max",
+          "path": "Documents/contentcache/Compulsory/ios/gameassetbundles/avatar/assetindexer.JV5ox4JAgWmTes~2BQunuAmJqR5S8~3D",
+          "url": "https://raw.githubusercontent.com/axelmunoz106-prog/FFExternal/main/aimbody/files/aimbody-max.bin",
+          "size": 46720,
+          "sha256": "3357a3999303698e7527e71506b5dc8093eaab8a456f1351938635f01170025b"
+        }
+      ]
+    },
+    {
+      "id": "headshot",
+      "name": "HEADSHOT",
+      "desc": "Aim a la cabeza",
+      "files": [
+        {
+          "game": "freefire",
+          "path": "Documents/contentcache/Compulsory/ios/gameassetbundles/avatar/assetindexer.dPZCmLmuumo4oaLW5H6oNbHz1EI~3D",
+          "url": "https://raw.githubusercontent.com/axelmunoz106-prog/FFExternal/main/aimbody/files/headshot-ff.bin",
+          "size": 46192,
+          "sha256": "e226a598cd7d9225ea85ed00ce37ec7f7d9b16e51362fbb2036189dcf42afd7b"
+        },
+        {
+          "game": "max",
+          "path": "Documents/contentcache/Compulsory/ios/gameassetbundles/avatar/assetindexer.JV5ox4JAgWmTes~2BQunuAmJqR5S8~3D",
+          "url": "https://raw.githubusercontent.com/axelmunoz106-prog/FFExternal/main/aimbody/files/headshot-max.bin",
+          "size": 46720,
+          "sha256": "3ef66999eb350f2203addd12dccaf823a9fd47b2f91a85893bbd11539283a5c3"
+        }
+      ]
+    },
+    {
+      "id": "neck",
+      "name": "NECK",
+      "desc": "Aim al cuello",
+      "files": [
+        {
+          "game": "freefire",
+          "path": "Documents/contentcache/Compulsory/ios/gameassetbundles/avatar/assetindexer.dPZCmLmuumo4oaLW5H6oNbHz1EI~3D",
+          "url": "https://raw.githubusercontent.com/axelmunoz106-prog/FFExternal/main/aimbody/files/neck-ff.bin",
+          "size": 46192,
+          "sha256": "f339a67fc2c4f6619f26fd3b57324d5dfca00aa6159e3fc01060dc248f5164e3"
+        },
+        {
+          "game": "max",
+          "path": "Documents/contentcache/Compulsory/ios/gameassetbundles/avatar/assetindexer.JV5ox4JAgWmTes~2BQunuAmJqR5S8~3D",
+          "url": "https://raw.githubusercontent.com/axelmunoz106-prog/FFExternal/main/aimbody/files/neck-max.bin",
+          "size": 46720,
+          "sha256": "3357a3999303698e7527e71506b5dc8093eaab8a456f1351938635f01170025b"
+        }
+      ]
+    },
+    {
+      "id": "drag",
+      "name": "DRAG",
+      "desc": "Aim al drag",
+      "files": [
+        {
+          "game": "freefire",
+          "path": "Documents/contentcache/Compulsory/ios/gameassetbundles/avatar/assetindexer.dPZCmLmuumo4oaLW5H6oNbHz1EI~3D",
+          "url": "https://raw.githubusercontent.com/axelmunoz106-prog/FFExternal/main/aimbody/files/drag-ff.bin",
+          "size": 46192,
+          "sha256": "169a9b29eb73466db2ea8cf8bafde14b8861d6dd2d76e0a14cff0ec33ecc64a2"
+        },
+        {
+          "game": "max",
+          "path": "Documents/contentcache/Compulsory/ios/gameassetbundles/avatar/assetindexer.JV5ox4JAgWmTes~2BQunuAmJqR5S8~3D",
+          "url": "https://raw.githubusercontent.com/axelmunoz106-prog/FFExternal/main/aimbody/files/drag-max.bin",
+          "size": 46720,
+          "sha256": "d3ded41502f790522eacf18088945c17b8b160595ab7fc200dab31e4825a85f7"
+        }
+      ]
+    },
+    {
+      "id": "mordecai",
+      "name": "MORDECAI",
+      "desc": "Traje Mordecai",
+      "files": [
+        {
+          "game": "freefire",
+          "path": "Documents/contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_66.1GZrX1l5Sm~2FgqXYqB7dDyULWdn4~3D",
+          "url": "https://raw.githubusercontent.com/axelmunoz106-prog/FFExternal/main/catalog/files/mordecai-ff.bin",
+          "size": 2554373,
+          "sha256": "551edcd47ed3ba9200149b9a89e4df7f4693824995b312bf8d4cbc00e5f7c763"
+        },
+        {
+          "game": "max",
+          "path": "Documents/contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_66.PB9xjBkeW6coem1hSCiGvokg7O8~3D",
+          "url": "https://raw.githubusercontent.com/axelmunoz106-prog/FFExternal/main/catalog/files/mordecai-max.bin",
+          "size": 1884719,
+          "sha256": "63c62d31a3d2d3926c82d791237cd01864698c5f9e9f31045d31c01a7c61fe45"
+        }
+      ]
+    },
+    {
+      "id": "rayos",
+      "name": "GUN RAYOS RGB",
+      "desc": "Rayos RGB en el arma",
+      "files": [
+        {
+          "game": "max",
+          "path": "Documents/contentcache/Optional/ios/gameassetbundles/shaders.LJHS8Eq~2BbINXb70pCKJXKATCqWI~3D",
+          "url": "https://raw.githubusercontent.com/axelmunoz106-prog/FFExternal/main/catalog/files/rayos-rgb.bin",
+          "size": 1637400,
+          "sha256": "94e69d37385410ab6cdd9f38c652b10ddbf55a647a54833cd12ad93cfeaabb34"
+        }
+      ]
+    },
+    {
+      "id": "blood",
+      "name": "GUN BLOOD V1",
+      "desc": "Efecto de sangre",
+      "files": [
+        {
+          "game": "max",
+          "path": "Documents/contentcache/Optional/ios/gameassetbundles/shaders.LJHS8Eq~2BbINXb70pCKJXKATCqWI~3D",
+          "url": "https://raw.githubusercontent.com/axelmunoz106-prog/FFExternal/main/catalog/files/blood-v1.bin",
+          "size": 1637400,
+          "sha256": "845be6cac37f53f445db6e48d104a291a56bd2331677ce6b29b1269472acacb6"
+        }
+      ]
+    }
+  ]
+}
