@@ -39,3 +39,16 @@ jobs:
         run: |
           gh release view ipa-beta >/dev/null 2>&1 || gh release create ipa-beta --title "IPA para probar" --notes "IPA del panel externo para firmar con tu certificado en ESign. Se vuelve a subir en cada build." --prerelease
           gh release upload ipa-beta build/FFExternal-panel.ipa --clobber
+
+  codm-ipa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar y verificar IPA CODM 0asis
+        run: python3 tools/crack/codm_ipa_release.py
+      - name: Publicar IPA en Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view codm-ipa >/dev/null 2>&1 || gh release create codm-ipa --title "CODM 1.0.59 - mod menu Oasis/Anubis (IPA)" --notes "IPA de Call of Duty Mobile 1.0.59 con el mod menu Oasis/Anubis (anubis.framework). Sin firmar: firmar con tu certificado en ESign. El SHA-256 y la verificacion salen en los logs del job codm-ipa." --prerelease
+          gh release upload codm-ipa dist/0asis-CODM-1.0.59-anubis.ipa --clobber
