@@ -46,3 +46,52 @@ Prueba cada una de las 52 funciones virtualizadas (direcciones sacadas con
 (`NET ...`). Lista de direcciones en `vmstarts.txt` (una por línea, hex).
 Con la versión actual ninguna disparó red: la validación de licencia solo se
 ejecuta desde la UI/taps o desde hooks del juego.
+
+
+## Enganchar libc por slots (lo que sí funciona)
+
+`__interpose` en el ejecutable principal no intercepta las llamadas del
+framework. Lo que funciona es sobrescribir los punteros de `__la_symbol_ptr` /
+`__got` de `anubis` tras el `dlopen` (direcciones de la tabla de binds):
+
+| símbolo | slot | símbolo | slot |
+|---|---|---|---|
+| `_fopen` | 0x5f88e8 | `_fgets` | 0x5f88c8 |
+| `_fread` | 0x5f8910 | `_fwrite` | 0x5f8958 |
+| `_fseek` | 0x5f8930 | `_ftell` | 0x5f8948 |
+| `_fclose` | 0x5f8898 | `_strlen` | 0x5f8e00 |
+| `_vsnprintf` | 0x5f8ed8 | `_snprintf` | 0x5f8d80 |
+| `_getaddrinfo` | 0x5f8968 | `_connect` | 0x5f87f0 |
+| `___cxa_throw` | 0x5f86c8 | `_class_replaceMethod` | 0x5f87c8 |
+| `_method_setImplementation` | 0x5f8af0 | | |
+
+## Correr ImGui headless (sin GPU)
+
+El Mac no tiene Metal (`MTLCreateSystemDefaultDevice()` = nil), pero ImGui se
+puede ejecutar a mano:
+
+- `ImGui::CreateContext` = 0x228240 (lo llama `MKTRenderer initWithView:`).
+- `ImFontAtlas::AddFontDefault(atlas, NULL)` = 0x2634e4; después poner
+  `((void**)font)[0x40/8] = atlas` (ContainerAtlas) a cada fuente de la lista
+  (`atlas+0x60` es el vector `Data`; `atlas+0x68` el Size).
+- `ImGui::GetIO` = 0x22b0f4; IO en `GImGui+8` (GImGui en 0xc2c968);
+  `DisplaySize` en `io+0x08`, `MousePos` en `io+0xdf4`/`0xdf8`.
+- Frame: `ImGui::NewFrame` (0x22beb4) → `-[RMTSwapper draw]` (0x4cdfc) →
+  `ImGui::Render` (0x233ed4). `ImGui::PushFont` = 0x23671c.
+
+## Inicio falso de la app
+
+Para que el código que usa la app no salga antes de tiempo: swizzlear
+`+[UIApplication sharedApplication]` para devolver un objeto con `keyWindow`
+→ `UIView` con `rootViewController`, y falsear `NSBundle mainBundle` como
+`com.activision.callofduty.shooter` (1.0.59, build 202610300).
+
+## key.txt y settings.bin
+
+- `Documents/key.txt`: la licencia. La función virtualizada `0xc930` la lee con
+  `fopen(...,"r+")` + `fgets`.
+- `Documents/settings.bin`: JSON de ajustes; un contenido inválido lanza
+  `nlohmann::json::parse_error` (aborta).
+- El menú dibuja: toast `##TOAST0` → `Success` /
+  `Payload has been successfully extracted.`, lista de armas, `Enemies Count`,
+  y el pie `0asis.app / Build Date / Client Version`.

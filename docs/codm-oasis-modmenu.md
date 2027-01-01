@@ -155,6 +155,75 @@ Con lo que se ha ejecutado hasta ahora **no se dispara ninguna petición de
 red**: la validación de la licencia ocurre cuando se abre el menú/toca el
 icono o en un hook del juego, y esa parte es la virtualizada.
 
+## Qué se descubrió después (harness con ImGui corriendo)
+
+Con el harness se consiguió ejecutar el menú de verdad en el Mac:
+
+- **Truco para enganchar libc**: `__interpose` en el ejecutable principal no
+  interceptaba las llamadas del framework; lo que sí funciona es reescribir
+  los slots de `__la_symbol_ptr` / `__got` del propio `anubis` después del
+  `dlopen` (direcciones sacadas de la tabla de binds; p. ej.
+  `_fopen` 0x5f88e8, `_fgets` 0x5f88c8, `_fread` 0x5f8910, `_strlen` 0x5f8e00,
+  `_vsnprintf` 0x5f8ed8, `_getaddrinfo` 0x5f8968, `_connect` 0x5f87f0,
+  `___cxa_throw` 0x5f86c8, `_class_replaceMethod` 0x5f87c8,
+  `_method_setImplementation` 0x5f8af0). Con eso se ven cadenas, ficheros,
+  red, excepciones C++ y swizzles.
+- **ImGui en modo headless** (sin GPU): `MKTRenderer initWithView:` crea el
+  contexto; hay que añadir una fuente con `ImFontAtlas::AddFontDefault`
+  (0x2634e4) y poner a mano `font->ContainerAtlas = atlas` (offset 0x40), y
+  luego ya se puede hacer un frame completo:
+  `ImGui::NewFrame` (0x22beb4) → `-[RMTSwapper draw]` (0x4cdfc) →
+  `ImGui::Render` (0x233ed4). `ImGui::GetIO` es 0x22b0f4 (el IO está en
+  `GImGui+8`; `GImGui` en 0xc2c968), `DisplaySize` en `io+0x08`,
+  `MousePos` en `io+0xdf4`/`0xdf8`, `ImGui::PushFont` en 0x23671c.
+- `-[RMTSwapper touchesBegan:withEvent:]` reenvía a
+  `-[MKTRenderer handleEvent:view:]` (0x219e98), que lee
+  `[event allTouches]`, `locationInView:` y `phase` del touch y escribe la
+  posición en el IO (se puede simular con un `UITouch` falso).
+- Inicio forzado para que el código de UI no salga antes de tiempo: devolver
+  un `UIApplication` falso (`+sharedApplication` con `keyWindow` →
+  `UIView` con `rootViewController`) y falsear `NSBundle mainBundle` como
+  `com.activision.callofduty.shooter` (1.0.59 / 202610300).
+
+### Lo que dibuja el menú (cadenas capturadas en ejecución)
+
+- Toast de arranque: `##TOAST0`, `Success`, `Payload has been successfully
+  extracted.` (el payload va embebido en el framework; se extrae al cargar).
+- Lista de armas (Swordfish, AK117, Fennec, DL Q33, … más de 150, con sufijos
+  `_BR`/`_W`), `Enemies Count: {}` → `Enemies Count: 0`.
+- Pie/acerca de: `0asis.app`, `Build Date: 31.12.2026`, `Client Version: 1.0`
+  (y `arm64`).
+- Ficheros que toca: `imgui.ini`, `Documents/settings.bin` (JSON; si existe y
+  no es válido lanza `nlohmann::json::parse_error` y aborta),
+  y **`Documents/key.txt`**.
+
+### La licencia: `Documents/key.txt`
+
+- La función virtualizada `0xc930` (entrada `__text` 0xc970 → VM) abre
+  `Documents/key.txt` con `fopen(..., "r+")`, lee una línea con `fgets`,
+  la cierra y devuelve un puntero. Si el fichero no existe devuelve sin más.
+  Antes calcula una huella del dispositivo (16 bytes en hex, p. ej.
+  `C8 85 8C 52 88 8D AD 72 A8 6A 34 B8 E0 03 15 AA`), la plantilla
+  `{}_iOS{}`, la arquitectura (`arm64`) y la versión de iOS.
+- Después de leer la key inicializa las clases de `SKTAlertView` (alerta
+  UIKit propia, la que pide la key; `+initialize` registra sus 200 métodos vía
+  `class_replaceMethod`) y carga el `anogs` embebido (anti-ban).
+- Probando la función con distintas keys: no hace ninguna petición de red ni
+  muestra `UIAlertController`; con key o sin key el menú ImGui dibuja lo mismo
+  (toast + lista de armas + about) y no se ha visto aún la pantalla/prompt de
+  licencia ni la validación contra servidor. Queda por encontrar quién llama a
+  0xc930 en el juego real (no tiene `bl` en `__text`: se llama desde código
+  virtualizado) y la función virtualizada que valida la key.
+
+### Estado
+
+- El menú **corre** en el harness, se dibuja con ImGui todos los frames y no
+  pide key en ese entorno.
+- La clave se guarda en `Documents/key.txt`; la validación (probablemente
+  online con libcurl/OpenSSL, cuyos símbolos no están en el binario) está
+  dentro de las funciones virtualizadas y **todavía no se ha podido disparar**.
+- Sigue **sin haber IPA parcheado**.
+
 ## Cómo se extrae sin bajar todo el IPA
 
 ```sh
