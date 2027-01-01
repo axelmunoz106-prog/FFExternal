@@ -49,12 +49,111 @@ Dentro del framework:
 
 - Identificado: **el mod menu está en el IPA** (`anubis.framework`), no en el
   `.img`; el `.img` es el data stock del juego.
-- Para dejarlo **sin key** hay que parchear la comprobación dentro de
-  `anubis.framework`. Al estar virtualizada, el camino es dinámico: cargar el
-  framework en un entorno controlado (simulador/harness) con libcurl
-  interceptado para ver la URL de licencia y la respuesta esperada, y luego
-  forzar la rama de éxito (o reemplazar el servidor). Alternativa: encontrar
-  una key válida del sistema Oasis/Anubis.
+- La comprobación de key está dentro de código **virtualizado** (Code
+  Virtualizer) y las cadenas del menú/licencia se construyen en tiempo de
+  ejecución (no aparecen en `__cstring`).
+- **Todavía no hay IPA parcheado sin key.** Lo que hay es el entorno para
+  ejecutar el framework en un Mac (ver "Harness") y el análisis estático
+  anotado (ver `tools/crack/anubis_dis.py`).
+
+## Anatomía del framework (actualizado)
+
+- Segmentos: `__TEXT` (texto 0x6088..0x521c28), `__DATA`, `__CV` (320 KB, vmaddr
+  0xc30000, fileoff 0xc20000), `.vlizer` (12,9 MB, vmaddr 0xc80000, fileoff
+  0xc70000), `__LINKEDIT`. `__CV` y `.vlizer` no tienen secciones Mach-O: es el
+  bytecode del virtualizador.
+- 52 funciones virtualizadas: su entrada en `__text` es un prólogo normal y
+  luego `b <vm>`; 9 sitios más son `bl <vm>` dentro de código normal (61 en
+  total). Ninguna es método ObjC; son funciones C++ internas.
+- Todos los enlaces externos se resuelven por `__stubs` (390, vía `__got` /
+  `__la_symbol_ptr`) y las llamadas a métodos ObjC por `__objc_stubs` (stubs
+  por selector con `selref`), así que el desensamblado se puede anotar entero
+  (`tools/crack/anubis_dis.py`).
+- Enlaza estáticamente OpenSSL, libcurl (+ nghttp2), nlohmann::json y
+  SSZipArchive **sin símbolos** (los únicos símbolos del binario son de
+  OpenSSL/libstdc++/libSystem).
+- Cadenas: no hay ni una cadena propia (ni URL, ni "license", ni textos del
+  menú) en `__cstring`. En `entry` se ve la construcción de cadenas con
+  `mov/movk` + aritmética (ofuscación de constantes).
+
+### Flujo de arranque (deducido del desensamblado)
+
+- `FKGNASNT` es la clase principal (UIView). Sus 24 métodos se añaden en
+  `+initialize` con `class_addMethod`; los IMPs reales: `init` 0xe8a8,
+  `entry` 0xea3c, `startMainTimer` 0x15104, `cancelTimer` 0x151e8,
+  `UpdateIcon` 0x15264, y getters/setters a partir de 0x170f4.
+- `entry`: crea un `UIView` a pantalla completa (fondo `clearColor`, sin
+  interacción), le añade un **`UITextField` con `secureTextEntry = YES`**
+  (donde se escribe la key), toma el `delegate` de la primera `CALayer` de su
+  layer como referencia, lo añade a `[UIApplication sharedApplication].keyWindow`,
+  crea las imágenes del icono flotante desde bytes embebidos
+  (`dataWithBytes:length:` + `imageWithData:`), añade a `keyWindow` las vistas
+  `overlayView`, `floatingMenuView`, `menuToggleView`, `fightToggleView`,
+  `floatingMenuViewTwo`, `menuToggleViewTwo`, `fightToggleViewTwo` y arranca el
+  temporizador (`startMainTimer`).
+- `startMainTimer`: `NSTimer` repetido que llama a `UpdateIcon` y lo añade al
+  `currentRunLoop` (`addTimer:forMode:`).
+- `UpdateIcon`: actualiza icono/textfield (y usa el global 0xc2a3e0 = el
+  `UITextField`).
+- Render: Dear ImGui + Metal. `MKTRenderer initWithView:` (0x219a40) llama a
+  `ImGui::CreateContext` (0x228240, GImGui vive en 0xc2c968) y monta el backend;
+  `RMTSwapper` (initWithFrame: 0x3c658 → `setupUI`; `setup` 0x4cbf0) prepara
+  estilo/estado y `draw` (0x4cdfc) hace `ImGui::NewFrame` + dibujo + render.
+- Los selectores presentes incluyen `alertControllerWithTitle:message:preferredStyle:`,
+  `addTextField:setDefaultText:`, `showAlertView:onViewController:`,
+  `setObject:forKey:`/`objectForKey:` (NSUserDefaults),
+  `dataWithContentsOfURL:`, `writeToFile:atomically:`,
+  `unzipFileAtPath:toDestination:` (SSZipArchive) y `URLWithString:`: la
+  licencia se pide por la UI de alertas/ImGui y se guarda en algún sitio, pero
+  el código que lo hace está virtualizado.
+- Anti-ban: dentro de `__DATA` de `anubis` van embebidos dos Mach-O dylibs
+  **cifrados con XOR 0xAA** (mismo esquema que `Core/vi_data` del juego):
+  `anogs` (fileoff 0x8639e4) y `MSDKPIXSensitivity` (fileoff 0xb352a4), con
+  mensajes de Tencent AnoSDK ("Your device has been jailbroken...",
+  `_AnoSDKSetUserInfoWithLicense`, `wait_token_resp`). Es el material
+  anti-ban; no tocar esos blobs ni el `MSDKPIXSensitivity` del IPA (que es el
+  que hace `@rpath/anubis.framework/anubis`).
+
+## Harness (ejecutar `anubis` en un Mac con Catalyst)
+
+El Mac de compilación no puede crear simuladores (`simctl create` da 403),
+pero sí ejecutar binarios Mac Catalyst. Receta que funciona:
+
+```sh
+# 1) extraer anubis del IPA y pasarlo a plataforma Mac Catalyst (6)
+unzip -p 0asis.app_...ipa Payload/cod.app/Frameworks/anubis.framework/anubis > anubis
+xcrun vtool -arch arm64 -set-build-version 6 18.0 18.0 -replace -output anubis_cat anubis
+codesign --force --sign - anubis_cat
+# 2) UIKit de Catalyst para que dyld lo encuentre
+mkdir -p fw/UIKit.framework
+ln -s /System/iOSSupport/System/Library/Frameworks/UIKit.framework/Versions/A/UIKit \
+      fw/UIKit.framework/UIKit
+# 3) compilar el harness
+SDK=$(xcrun --sdk macosx --show-sdk-path)
+clang -target arm64-apple-ios18.0-macabi -isysroot "$SDK" \
+  -iframework "$SDK/System/iOSSupport/System/Library/Frameworks" \
+  -framework UIKit -framework Foundation -framework Metal -framework MetalKit \
+  -O0 tools/crack/codm_harness/probe6.m -o probe6
+# 4) ejecutar
+DYLD_FRAMEWORK_PATH=$PWD/fw ./probe6 "$PWD/anubis_cat"
+```
+
+Orden de inicialización que funciona sin crashear (lo hace `probe6.m`):
+
+1. interponer `getaddrinfo`/`connect` para ver cualquier conexión (loguea
+   `NET ...`);
+2. `dlopen(anubis_cat)`;
+3. crear un `MTKView` y `MKTRenderer initWithView:` (esto crea el contexto
+   ImGui; sin él, `RMTSwapper setup` revienta al leer GImGui = NULL);
+4. `FKGNASNT alloc/init` + `entry`;
+5. `RMTSwapper initWithFrame:` + `setRenderer:` + `setup` + `setupUI`.
+
+Resultado: `entry`, `setup` y `setupUI` terminan sin error. `draw` se cae
+dentro de ImGui (0x22fb4c) porque el Mac no tiene dispositivo Metal
+(`MTLCreateSystemDefaultDevice()` = nil) y el backend no queda inicializado.
+Con lo que se ha ejecutado hasta ahora **no se dispara ninguna petición de
+red**: la validación de la licencia ocurre cuando se abre el menú/toca el
+icono o en un hook del juego, y esa parte es la virtualizada.
 
 ## Cómo se extrae sin bajar todo el IPA
 
@@ -64,4 +163,13 @@ unzip -p 0asis.app_com.activision.callofduty.shooter_1.0.59_31122026.ipa \
 unzip -p 0asis.app_com.activision.callofduty.shooter_1.0.59_31122026.ipa \
   Payload/cod.app/Frameworks/MSDKPIXSensitivity.framework/MSDKPIXSensitivity > MSDKPIXSensitivity
 otool -L MSDKPIXSensitivity | grep anubis
+# desensamblado anotado (stubs, imports, selectores, strings, VM)
+pip install capstone
+python3 tools/crack/anubis_dis.py anubis 0xea3c:200        # entry
+python3 tools/crack/anubis_dis.py anubis --stubs | grep objc
+python3 tools/crack/anubis_dis.py anubis --vmcalls         # 61 sitios VM
+python3 tools/crack/anubis_dis.py anubis 0x6088:1339112 > dis.txt  # todo __text
 ```
+
+`anubis_probe.py` sirve para lo básico: secciones, cadenas de `__cstring`,
+xrefs ADRP+ADD y símbolos.
