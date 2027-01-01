@@ -204,6 +204,16 @@ cuando terminen su actualización. El bot `t.me/romeoffhx_freebot` da una key
 de prueba gratis de 1 hora. Todo el análisis y lo que se probó está en
 `docs/romeffhx-parcheado.md`.
 
+## CODM 0asis / Oasis (mod menu)
+
+El IPA `0asis.app_com.activision.callofduty.shooter_1.0.59_31122026.ipa` trae
+un CODM 1.0.59 con el mod menu inyectado en `Frameworks/anubis.framework`
+(`com.plp.anubis`, ImGui + Metal, enganchado desde un
+`MSDKPIXSensitivity.framework` parcheado), protegido con Code Virtualizer
+(`__CV`/`.vlizer`). El `.img` (`GC_Oasis_...img`) es un ZIP con el `Data/`
+stock del juego (AssetBundles y audio), no el menú. Detalles y cómo extraerlo
+en `docs/codm-oasis-modmenu.md`.
+
 ## Parches
 
 En PARCHES se elige un archivo de reemplazo desde Files; la app busca un
