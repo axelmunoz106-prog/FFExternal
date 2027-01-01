@@ -194,8 +194,15 @@ parcheado. El menú pide una licencia (`^[A-Z0-9]{17}$`) que valida contra
 `activate`, `heartbeat`); las keys gratis de 12 horas se regalan en
 `t.me/romeoffhx` y `t.me/diyzu_cheat_ios` y se agotan rápido.
 `tools/crack/romeffhx_key.py` consulta la API, activa una key y vigila esos
-canales para cazar una key válida al momento. Todo el análisis y lo que se
-probó está en `docs/romeffhx-parcheado.md`.
+canales para cazar una key válida al momento. Nuestro clon del perfil está en
+`catalog/romeffhx/romeffhx-free-clone.mobileconfig` (misma CA y DoH, UUID e
+identificadores propios), y `tools/crack/romeffhx_clone.py` baja y compara los
+archivos del hotupdate que sirve el proxy para quitar la comprobación de
+licencia y repartir el menú sin key con FF External; ahora mismo el proxy está
+en mantenimiento (`503 ROMEOFFHX MAINTENANCE`), así que la captura se repite
+cuando terminen su actualización. El bot `t.me/romeoffhx_freebot` da una key
+de prueba gratis de 1 hora. Todo el análisis y lo que se probó está en
+`docs/romeffhx-parcheado.md`.
 
 ## Parches
 

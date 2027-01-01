@@ -105,6 +105,41 @@ partir del dispositivo; si no se le pasa, el script usa uno de prueba (con
 - El panel Flask del puerto 5000 (`ROMEOFFHX RESELLER`, `@fluoritexx35`):
   probado login con credenciales comunes e inyección SQL básica, sin éxito.
 
+## Nuestro clon (gratis, sin key)
+
+Para tener nuestro propio "ROMEFFHX" sin pagar key hay dos piezas:
+
+- `catalog/romeffhx/romeffhx-free-clone.mobileconfig`: nuestro perfil, clonado
+  del de MediaFire con identificadores propios (`com.ffexternal.romeffhxclone`,
+  nombre «ROMEFFHX FreeFire DNS (clone FFExternal)») y la misma CA y el mismo
+  DoH. Sirve para no depender del archivo original y poder llevar el clon en
+  nuestro repo.
+- `tools/crack/romeffhx_clone.py`: baja por el proxy de ROMEFFHX y por el CDN
+  real los archivos del hotupdate (`versioninfo`, `fileinfo`,
+  `codepatch/assembly-csharp-patch`, `avatar/assetindexer`), los compara y
+  busca dentro los textos de la licencia (`/api/v1/license`, `hwid`,
+  `ROMEOFFHX`…). Con el `assembly-csharp-patch` parcheado se quita la
+  comprobación y se reparte con FF External (reemplazo en `contentcache`),
+  con lo que el menú queda sin key y sin depender del proxy.
+
+```sh
+python3 tools/crack/romeffhx_clone.py status
+python3 tools/crack/romeffhx_clone.py capture 1.135.11 romeffhx_capture
+```
+
+Ahora mismo el proxy está en mantenimiento (`503 ROMEOFFHX MAINTENANCE -
+Server update in progress` en `dl-core.cdn.freefiremobile.com` y
+`dl.cdn.freefiremobile.com`; `GET /api/v1/ipa/status` devuelve
+`release: null` y `UPDATE_REQUIRED`), así que la captura hay que repetirla
+cuando terminen la actualización. El endpoint de versión por el proxy sigue
+contestando `code: 2` (`remote_version: None`) mientras tanto.
+
+También hay una vía gratis oficial mientras tanto: el bot
+`https://t.me/romeoffhx_freebot` da una key de prueba de 1 hora (canal
+`t.me/romeoffhx`, mensaje de la prueba gratuita), y `romeoffhx.xyz` y
+`www.fluoritereseller.com` son la web y el panel Flask de revendedor del
+mismo servidor (`fluoritereseller.com` es el mismo panel del puerto 5000).
+
 ## Estado y siguiente paso
 
 Al cerrar este análisis la API de licencias está online, pero el proxy
