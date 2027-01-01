@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadCertificateFileName</key>
+			<string>mitmproxy-ca-cert.cer</string>
+			<key>PayloadContent</key>
+			<data>
+			MIIDPTCCAiWgAwIBAgIUHd2zw46/txaDkxSUszLVIHdmQ2owDQYJ
+			KoZIhvcNAQELBQAwLjEYMBYGA1UEAwwPUk9NRU9GRkhYIFBST1hZ
+			MRIwEAYDVQQKDAlST01FT0ZGSFgwHhcNMjYxMjE4MTc1OTM5WhcN
+			MzYxMjE1MTc1OTM5WjAuMRgwFgYDVQQDDA9ST01FT0ZGSFggUFJP
+			WFkxEjAQBgNVBAoMCVJPTUVPRkZIWDCCASIwDQYJKoZIhvcNAQEB
+			BQADggEPADCCAQoCggEBALMdgaApGjuIpZ9r56h/cGSsKwxb1PTI
+			EvHsq6fPH/M//VduTiM5goz0Fb9pYKSLo8b3p0xM9C23jDaz1U3j
+			PQeKIYWV0figvmWOB2WfEqQbXMhOQQfKga5Vg94IEvChOKr57Sqn
+			me1g9pC1FxvVhOhKMVBVeDHgBMlivPBDt5eSd7mbfLE46K1Z7S/f
+			4AqnHA3oaAPiZNN9H+O9TjjmzhZJGdezFK9fk9LufPQg06AmxPrN
+			h7ZD679GnhlcpBPs03l1byo8/LoJOxlJObP8Qfzv963LYUfAZgDc
+			22PI8c4TT6H0r+iBGN6c8++d1PY1U3JKq04VZmw+qHjpct742UMC
+			AwEAAaNTMFEwHQYDVR0OBBYEFAaJnRgzmuiyAuDXAPXPSSGFwy9U
+			MB8GA1UdIwQYMBaAFAaJnRgzmuiyAuDXAPXPSSGFwy9UMA8GA1Ud
+			EwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggEBAEbVXDwOOh3j
+			6j7lB7uzIgF1ci2Np50N495r/mEbeGerdEkjoEsvM3PKHBPgxHo3
+			2X02LkMj25U+btLXjYgC0OfM8THnD8kOGKLMOp3CgtDYfrqiHSCC
+			WXakNoGtTvtfTch8QY2RcOvmEz4jsQuGKLJCkbSXi310dT7Fmkl0
+			vIgTb3M08NmQp4J1QTbACY4GZOSXSPGupUrH47bxPfjAkIxlPJTi
+			7w8cxIHARCaumfFnPF4/ndpgjJq4TKqc9KPdJcMJGImJvTaQ67ql
+			uc3cIavvBr6Wmcs9qtPt/JVYNVJCXSHzaMb1nqE6UOgzHulwMfs8
+			5E39HEsBVTRaGSDjoY8=
+			</data>
+			<key>PayloadDescription</key>
+			<string>Mitmproxy Root CA for Free Fire HTTPS interception</string>
+			<key>PayloadDisplayName</key>
+			<string>Mitmproxy Root CA (ROMEOFFHX)</string>
+			<key>PayloadIdentifier</key>
+			<string>com.romeffhx.freefire.mitmproxy.ca</string>
+			<key>PayloadType</key>
+			<string>com.apple.security.root</string>
+			<key>PayloadUUID</key>
+			<string>9ABE54A6-453A-4D24-8FED-00A03FF49399</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>PayloadDescription</key>
+			<string>Always-on Encrypted DNS (DoH) routing Free Fire to ROMEOFFHX proxy</string>
+			<key>PayloadDisplayName</key>
+			<string>ROMEOFFHX FreeFire DNS</string>
+			<key>PayloadIdentifier</key>
+			<string>com.romeffhx.freefire.dns</string>
+			<key>PayloadType</key>
+			<string>com.apple.dnsSettings.managed</string>
+			<key>PayloadUUID</key>
+			<string>5596264A-D71C-40FF-88F7-E8237B6CB569</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>DNSSettings</key>
+			<dict>
+				<key>DNSProtocol</key>
+				<string>HTTPS</string>
+				<key>ServerURL</key>
+				<string>https://185-87-255-208.sslip.io/dns-query</string>
+				<key>ServerAddresses</key>
+				<array>
+					<string>185.87.255.208</string>
+				</array>
+			</dict>
+			<key>OnDemandRules</key>
+			<array>
+				<dict>
+					<key>Action</key>
+					<string>Connect</string>
+					<key>InterfaceTypeMatch</key>
+					<string>WiFi</string>
+				</dict>
+				<dict>
+					<key>Action</key>
+					<string>Connect</string>
+					<key>InterfaceTypeMatch</key>
+					<string>Cellular</string>
+				</dict>
+				<dict>
+					<key>Action</key>
+					<string>Connect</string>
+				</dict>
+			</array>
+			<key>ProhibitDisablement</key>
+			<false/>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>ROMEOFFHX Free Fire DNS profile: Mitmproxy CA + Always-on DoH (https://185-87-255-208.sslip.io/dns-query)</string>
+	<key>PayloadDisplayName</key>
+	<string>ROMEOFFHX FreeFire DNS</string>
+	<key>PayloadIdentifier</key>
+	<string>com.romeffhx.freefire.dns.profile</string>
+	<key>PayloadOrganization</key>
+	<string>ROMEOFFHX CLIENT</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>19FEC013-78F6-4AF2-82C6-DB9325E2D4C6</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>

@@ -181,6 +181,22 @@ día, detrás del acortador vietnamita layma.net) que se activan con
 link de la key y la activa en la IP actual. Todo el análisis y lo que se probó
 está en `docs/proxyvip-parcheado.md`.
 
+## ROMEFFHX IOS (proxy DNS de Free Fire)
+
+Perfil DNS + CA listo en `catalog/romeffhx/romeffhx-freefire-dns.mobileconfig`
+(el de MediaFire): instala una CA propia y un DNS sobre HTTPS
+(`https://185-87-255-208.sslip.io/dns-query`) que manda el tráfico de Free
+Fire a un proxy MITM en `185.87.255.208`. Ese proxy redirige el *hotupdate*
+del juego (`/live/ABHotUpdates/ios/<versión>/…`, con
+`codepatch/assembly-csharp-patch` y `avatar/assetindexer`) para servir su menú
+parcheado. El menú pide una licencia (`^[A-Z0-9]{17}$`) que valida contra
+`https://185-87-255-208.sslip.io/api/v1/license/*` (`check`, `validate`,
+`activate`, `heartbeat`); las keys gratis de 12 horas se regalan en
+`t.me/romeoffhx` y `t.me/diyzu_cheat_ios` y se agotan rápido.
+`tools/crack/romeffhx_key.py` consulta la API, activa una key y vigila esos
+canales para cazar una key válida al momento. Todo el análisis y lo que se
+probó está en `docs/romeffhx-parcheado.md`.
+
 ## Parches
 
 En PARCHES se elige un archivo de reemplazo desde Files; la app busca un
