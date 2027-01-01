@@ -224,6 +224,31 @@ Con el harness se consiguió ejecutar el menú de verdad en el Mac:
   dentro de las funciones virtualizadas y **todavía no se ha podido disparar**.
 - Sigue **sin haber IPA parcheado**.
 
+## El diálogo de licencia (harness, ejecutado de verdad)
+
+Llamando a la función virtualizada `0xc930` (la que lee `Documents/key.txt`) se
+crea y muestra un `SKTAlertView` con:
+
+- título: `Login`
+- texto: `Insert your license key to proceed!`
+- campo de texto: un `SCLTextView` en `_inputs` (se le puede fijar `text`)
+- botones: `Login` y `Exit` (`SCLButton`, `actionType = 2`, con `actionBlock`)
+
+Al pulsar `Login` (`-[SKTAlertView buttonTapped:]`, 0x2a2128) se llama al
+`actionBlock` del botón, cuyo `invoke` está en `0xb5d4`: lee `[input text]` y
+llama a la función virtualizada `0x64c8(key)`.
+
+`0x64c8` construye cadenas con la huella del dispositivo (`{}_iOS{}`, `arm64`,
+`27.2.1`, `arm64_iOS27.2.1`), la key introducida y la constante
+`xU7T5DkrZgJmYMb4fXB2wA6H2taC7Edk` (32 caracteres). En el harness, con la key
+`1` (y con cualquier otra): no hay ninguna petición de red (`getaddrinfo`,
+`socket`, `connect` sin llamadas), no se escribe ningún fichero ni
+NSUserDefaults, no se muestra ningún error ni caducidad, y el menú sigue
+dibujándose igual. El botón `Exit` hace lo mismo con su `actionBlock` (0xb68c).
+
+Con lo que se puede probar en el Mac, el diálogo **pide la key** y al enviar
+`1` el flujo del Login termina **sin errores y sin aviso de expiración**.
+
 ## Cómo se extrae sin bajar todo el IPA
 
 ```sh
