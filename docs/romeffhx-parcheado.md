@@ -127,12 +127,50 @@ python3 tools/crack/romeffhx_clone.py status
 python3 tools/crack/romeffhx_clone.py capture 1.135.11 romeffhx_capture
 ```
 
-Ahora mismo el proxy está en mantenimiento (`503 ROMEOFFHX MAINTENANCE -
-Server update in progress` en `dl-core.cdn.freefiremobile.com` y
-`dl.cdn.freefiremobile.com`; `GET /api/v1/ipa/status` devuelve
-`release: null` y `UPDATE_REQUIRED`), así que la captura hay que repetirla
-cuando terminen la actualización. El endpoint de versión por el proxy sigue
-contestando `code: 2` (`remote_version: None`) mientras tanto.
+### El proxy ya no está en mantenimiento (comprobado)
+
+Estado de hoy: el proxy contesta otra vez `200` en las rutas de hotupdate
+(`get versioninfo -> HTTP 200 1.135.11`), la misma respuesta que el CDN real.
+La captura de `1.135.11` saca estos archivos:
+
+| archivo | proxy | CDN real |
+| --- | --- | --- |
+| `versioninfo` | 200, 10 bytes | 200, 10 bytes (iguales) |
+| `fileinfo` | 200, 10797 bytes | 200, 10796 bytes (cambia solo la línea de abajo) |
+| `codepatch/assembly-csharp-patch` | 200, 469 218 bytes | 403 |
+| `avatar/assetindexer` | 403 | 403 |
+
+En `fileinfo` la única línea distinta es la del `codepatch`:
+
+```
+real : codepatch/assembly-csharp-patch,JF52Gn+…,220144,0,TZzwi9…,218430,True,0
+proxy: codepatch/assembly-csharp-patch,R2sIyA+…,1240192,0,hPy6Mh…,469218,True,0
+```
+
+Es decir, el proxy sustituye el parche de IFix del juego (`Assembly-CSharp-patch`)
+por el suyo, 1,24 MB en crudo (469 KB gzip) frente a los 220 KB del original.
+El `avatar/assetindexer` da 403 en los dos lados ahora mismo (el CDN real ya no
+lo sirve por `dl-core.cdn.freefiremobile.com`), así que no hay con qué compararlo.
+
+### Qué hay dentro del parche del proxy
+
+`assembly-csharp-patch` es un gzip que al abrir es un paquete **UnityFS**
+(Unity 2018.4.12f1, versión 8) con un único archivo serializado
+`CAB-fb083c06d442e25cd401db5b071fbaea` = `Assembly-CSharp-patch`, el asset que
+IFix carga como parche. Para leerlo está `tools/crack/unityfs.py` (LZ4 en
+bloque en Python puro):
+
+```sh
+python3 tools/crack/unityfs.py bundle.fs salida --list
+```
+
+Dentro se ven los textos del parche: nombres de métodos y clases parcheados
+(`SetAimRotation`, `get_HeadTF`, `get_MaxHP`, `IsInStealth`, `GetChestPos`,
+`get_LegBoneLeft`…, el menú de aim/ESP), referencias a `UnityWebRequest`,
+`DownloadHandler` e `IFix.ILFixInterfaceBridge`, un método `DeleteKey`, un PNG
+(`iVBORw0KGgo…`, el icono del menú) y ~890 bloques en base64 con el IL del
+parche, que salen cifrados/empaquetados (al decodificarlos no hay texto
+plano). La comprobación de licencia viaja ahí dentro, no en el perfil.
 
 También hay una vía gratis oficial mientras tanto: el bot
 `https://t.me/romeoffhx_freebot` da una key de prueba de 1 hora (canal
@@ -142,22 +180,19 @@ mismo servidor (`fluoritereseller.com` es el mismo panel del puerto 5000).
 
 ## Estado y siguiente paso
 
-Al cerrar este análisis la API de licencias está online, pero el proxy
-devuelve `503 ROMEOFFHX MAINTENANCE - Server update in progress` en las rutas
-de hotupdate (estaban actualizando a la versión 1.135.11 de Free Fire). No se
-encontró un bypass sin key en la API.
+La API de licencias está online y el proxy ya salió del mantenimiento (ver
+arriba), así que la captura de `1.135.11` está hecha: el parche que sirve el
+proxy es un paquete UnityFS con el `Assembly-CSharp-patch` de IFix (1,24 MB en
+crudo), descargable con `tools/crack/romeffhx_clone.py capture 1.135.11`.
 
-Para completar el crack por el lado del cliente falta capturar los archivos
-parcheados que sirve el proxy cuando termina el mantenimiento:
+Siguiente paso, para dejarlo sin key:
 
-1. `https://dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/versioninfo`
-2. `.../fileinfo` (comparar con el real: 96 líneas, `codepatch/assembly-csharp-patch`
-   y `avatar/assetindexer`)
-3. `.../codepatch/assembly-csharp-patch` y `.../avatar/assetindexer` (el proxy
-   los sirve modificados; el real está en el CDN de Garena)
-
-Con esos archivos se puede buscar la comprobación de licencia dentro del
-`assembly-csharp-patch` (es el C# parcheado del juego, formato UnityFS /
-Mono) y parchearla, igual que se hizo con el resto de apps del repo. Mientras
-tanto, lo que funciona ya es el perfil DNS + CA (el sitio lo da gratis) y las
-keys de 12 horas de los canales de Telegram con el vigilante de este repo.
+1. Sacar del `CAB` el asset `Assembly-CSharp-patch` y ver los métodos que
+   parchea IFix (los bloques base64 son el IL del parche; hay un `DeleteKey` y
+   textos de aim/ESP, pero la comprobación de licencia no está en texto plano).
+2. Cambiar ese IL por uno que no llame a `/api/v1/license/*` y volver a montar
+   el bundle + gzip (mismos tamaños y md5 en `fileinfo`), o servirlo por
+   FF External como reemplazo en `contentcache`.
+3. Mientras tanto, lo que funciona ya es el perfil DNS + CA (gratis), el menú
+   del proxy tal cual (pide key) y las keys de 12 horas de los canales de
+   Telegram con el vigilante de este repo.
