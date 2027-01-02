@@ -249,6 +249,38 @@ dibujándose igual. El botón `Exit` hace lo mismo con su `actionBlock` (0xb68c)
 Con lo que se puede probar en el Mac, el diálogo **pide la key** y al enviar
 `1` el flujo del Login termina **sin errores y sin aviso de expiración**.
 
+## La validación de la licencia (error "License does not exist.")
+
+Reproducido en el harness el mismo error que sale en el móvil al enviar `1`:
+al pulsar `Login`, la función virtualizada `0x64c8` (la del `actionBlock` del
+botón) termina lanzando en la cola principal un bloque que crea otro
+`SKTAlertView` con:
+
+- título `Error`, texto `License does not exist.`, botón `Exit`
+
+Traza (con `dispatch_async` enganchado):
+
+```
+anubis+0x2a21ec  (buttonTapped: del SKTAlertView -> actionBlock)
+anubis+0xb5f8    (actionBlock invoke -> bl 0x64c8)
+anubis+0x1550238 (handler de la VM llamando a dispatch_async)
+anubis+0x2197a8  (bloque que construye/muestra el alerta Error)
+```
+
+En el harness, durante `0x64c8` **no hay ninguna llamada de red** (ni
+`getaddrinfo`, ni `socket`, ni `connect`; comprobado con un self-test del
+propio hook), no abre ficheros (ni `fopen` ni `open`), no toca
+NSUserDefaults, y no se ven `strcmp`/`memcmp` con la key. Se construyen las
+cadenas del dispositivo (`{}_iOS{}`, `arm64`, `27.2.1`, `arm64_iOS27.2.1`),
+la key y la constante `xU7T5DkrZgJmYMb4fXB2wA6H2taC7Edk`. La comprobación, por
+tanto, es local y está dentro del código virtualizado. Cadenas capturadas con
+`stringWithUTF8String:`: `Login`, `Key`, `key.txt`, `logs.txt`, `Exit`,
+`Error`, `Insert your license key to proceed!`, `License does not exist.`.
+
+Probadas como key, todas dan `License does not exist.`: `1`, `2`, la
+constante de 32 caracteres, la huella de 16 bytes en hex (`C8858C52…`) y
+variantes en minúsculas. Queda pendiente el parche que fuerce la rama buena.
+
 ## Verificación automática (`codm/verify.m` en el harness)
 
 Resultado de ejecutar el arnés de pruebas sobre `anubis` (Mac Catalyst,
