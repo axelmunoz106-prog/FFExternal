@@ -71,3 +71,9 @@
 11:11:36 veo jkcl20-inapps.appsflyersdk.com/api/v6.14/iosevent?app_id=1300146617&buildnumber=6.14.0
 11:11:37 version version.common.redflamenco.com/live/ver.php?version=1.135.11&lang=es&device=ios&channel=ios&appstore=apple&region=NA&release_version=OB56&whitelist_version=1.9.0&whitelist_sp_version=1.0.0&device_name=iPhone14_5&device_CPU=arm64e&device_GPU=Apple%20A15%20GPU&device_mem=3661
 11:11:38   version -> HTTP 200 (3678 bytes)
+11:15:15 pide dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/versioninfo
+11:15:16   servido versioninfo (10 bytes)
+11:15:16 pide dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/fileinfo
+11:15:16   servido fileinfo (10797 bytes)
+11:15:16 pide dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/codepatch/assembly-csharp-patch
+11:15:17   servido codepatch/assembly-csharp-patch (469218 bytes)
