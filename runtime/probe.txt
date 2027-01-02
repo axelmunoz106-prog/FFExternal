@@ -1,6 +1,7 @@
 versioninfo -> HTTP 200, 10 bytes, md5 cae2d2c00f5899ae951f5b3ab56a4cb2, inicio b'1.135.11\n0'
 fileinfo -> HTTP 200, 10797 bytes, md5 a628eeb31f111f0a84ba7f81c3c466c3, inicio b'male_1p_backpack_blackdress26_003_43960bc8,w7yAG38YYKZAqOSfMHXlKetjE2w'
 codepatch/assembly-csharp-patch -> HTTP 200, 469218 bytes, md5 48220ad71adfd4221997a19293631764, inicio b'\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff\xcc}\x05\\\x95\xc9\xf7\xf7\xbd\x97FT\x14\x04\x03\x15\xb0\xb0\x10\xc5\x0eR\x14\x0c\xc4\xc4V\xe2RR\x12*v\xf7*v\xc7\xda\xae\n\x06v\xe7\xda\xdd]k\xb7k\xd7\xff>\xf0<zf8\xf7p\x1f'
+urls en el parche:
 por el proxy: versioninfo -> HTTP 200, 10 bytes
 por el proxy: fileinfo -> HTTP 200, 10797 bytes
 por el proxy: codepatch/assembly-csharp-patch -> HTTP 200, 469218 bytes
