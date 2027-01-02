@@ -1,0 +1,46 @@
+name: proxy
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - proxy/**
+
+permissions:
+  contents: write
+
+jobs:
+  tunnel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar mitmproxy y ngrok
+        run: |
+          python3 -m pip install --quiet mitmproxy
+          curl -sS -o /tmp/ngrok.tgz https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz
+          tar -xzf /tmp/ngrok.tgz -C /tmp
+      - name: Arrancar proxy y tunel
+        env:
+          NGROK_TOKEN: ${{ secrets.NGROK_TOKEN }}
+        run: |
+          if [ -z "$NGROK_TOKEN" ]; then echo "Falta el secreto NGROK_TOKEN"; exit 1; fi
+          nohup python3 -m mitmproxy.tools.main mitmdump --listen-host 127.0.0.1 \
+            --listen-port 8000 --set proxyauth=ffproxy:1 --set block_remote=false \
+            --scripts proxy/addon.py > /tmp/mitm.log 2>&1 &
+          /tmp/ngrok config add-authtoken "$NGROK_TOKEN" >/dev/null
+          nohup /tmp/ngrok tcp 8000 --log=stdout > /tmp/ngrok.log 2>&1 &
+          for i in $(seq 1 30); do
+            URL=$(grep -oE 'url=tcp://[^ ]+' /tmp/ngrok.log | head -1 | cut -d= -f2)
+            [ -n "$URL" ] && break
+            sleep 2
+          done
+          echo "URL=$URL"
+          if [ -z "$URL" ]; then cat /tmp/ngrok.log; exit 1; fi
+          printf '%s\n' "$URL" > proxy/.tunnel
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add proxy/.tunnel
+          git commit -m "proxy: tunel activo $URL" || true
+          git push || true
+          sleep 20000
