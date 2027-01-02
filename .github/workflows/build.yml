@@ -53,10 +53,20 @@ jobs:
           gh release view codm-ipa >/dev/null 2>&1 || gh release create codm-ipa --title "CODM 1.0.59 - mod menu Oasis/Anubis (IPA)" --notes "IPA de Call of Duty Mobile 1.0.59 con el mod menu Oasis/Anubis (anubis.framework). Sin firmar: firmar con tu certificado en ESign. El SHA-256 y la verificacion salen en los logs del job codm-ipa." --prerelease
           gh release upload codm-ipa dist/0asis-CODM-1.0.59-anubis.ipa --clobber
       - name: Parchear anubis (Login acepta cualquier key, sin error)
-        run: python3 tools/crack/patch_codm_anubis.py
+        run: |
+          python3 tools/crack/patch_codm_anubis.py
+          python3 tools/crack/check_codm_ipa.py dist/0asis-CODM-1.0.59-anubis.ipa dist/0asis-CODM-1.0.59-anubis-cracked.ipa
       - name: Publicar IPA crackeado en Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view codm-ipa-v2 >/dev/null 2>&1 || gh release create codm-ipa-v2 --title "CODM 1.0.59 - mod menu Oasis/Anubis CRACKEADO v2 (sin error de licencia)" --notes "IPA de CODM 1.0.59 con el mod menu Oasis/Anubis parcheado: pide la key, escribes 1, pulsas Login y NO aparece el error License does not exist. (el bloque del cuadro de error termina al instante). Solo se tocan 4 bytes de anubis; el juego y el anti-ban (anogs, MSDKPIXSensitivity) quedan intactos. Sin firmar: firmar con tu certificado en ESign." --prerelease
-          gh release upload codm-ipa-v2 dist/0asis-CODM-1.0.59-anubis-cracked.ipa --clobber
+          gh release view codm-ipa-v3 >/dev/null 2>&1 || gh release create codm-ipa-v3 --title "CODM 1.0.59 - mod menu Oasis/Anubis CRACKEADO v3" --notes "Igual que la v2 pero el IPA se reconstruye copiando tal cual todas las entradas originales: lo unico distinto es el miembro de anubis (4 bytes). El juego, el anti-ban (anogs, MSDKPIXSensitivity) y el resto del IPA quedan identicos byte a byte. Sin firmar: firmar con tu certificado en ESign." --prerelease
+          gh release upload codm-ipa-v3 dist/0asis-CODM-1.0.59-anubis-cracked.ipa --clobber
+      - name: IPA control (mismo empaquetado, anubis sin tocar)
+        run: python3 tools/crack/patch_codm_anubis.py --control
+      - name: Publicar IPA control en Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view codm-ipa-control >/dev/null 2>&1 || gh release create codm-ipa-control --title "CODM 1.0.59 - mod menu Oasis/Anubis (control, sin parchear)" --notes "El IPA original pasado por el mismo empaquetado que la v3 pero con anubis SIN tocar. Sirve para saber si un cierre viene del parche o del empaquetado. Sin firmar: firmar con tu certificado en ESign." --prerelease
+          gh release upload codm-ipa-control dist/0asis-CODM-1.0.59-anubis-control.ipa --clobber

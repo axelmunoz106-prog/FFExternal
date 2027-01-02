@@ -327,6 +327,39 @@ Verificado en el arnés con `verify` y key `1`: `ALERTSHOW title=[Login]` →
 El estado queda igual que en el IPA original (no pasa a "licenciado"), así
 que el comportamiento del mod menu es el mismo que ya funcionaba.
 
+### Pruebas en el móvil del usuario y v3 (empaquetado mínimo)
+
+El usuario probó en su iPhone:
+
+| IPA | resultado |
+|---|---|
+| original (`codm-ipa`, sin tocar) | abre bien, sale el cuadro `Login`, con el Data `.img` instalado |
+| v1 (salto al éxito, 8 bytes) | se cierra solo a los ~4 s (`__NSFireDelayedPerform` en `cod`) |
+| v2 (`ret` en el bloque de error, 4 bytes) | sale el `Login` y se cierra a los ~1,8 s (rebind de CrashSight) |
+
+Como el original funciona y los dos parches no, quedan dos sospechosos: los
+bytes parcheados o el **reempaquetado** del IPA (la v1/v2 se rehacían con
+`zipfile`, recomprimiendo las ~3.000 entradas; el IPA salía ~726 KB más
+pequeño que el original).
+
+La v3 (`tools/crack/patch_codm_anubis.py` + `tools/crack/zipraw.py`) aplica
+el mismo parche de 4 bytes pero reconstruye el IPA **copiando tal cual los
+flujos comprimidos** de todas las demás entradas: mismo CRC, mismo tamaño
+comprimido, mismos bytes. Lo único distinto del original es el miembro de
+anubis. El propio script lo verifica tras escribir (`testzip` + CRC de cada
+miembro + comparación byte a byte de los datos comprimidos).
+
+Junto con la v3 se publica un **IPA control** (`--control`: el mismo
+empaquetado con anubis sin tocar) en la Release `codm-ipa-control`. Así se
+distingue en una sola prueba si el cierre lo causa el parche (v3 se cierra,
+control no) o el empaquetado (se cierran los dos).
+
+- v3: Release `codm-ipa-v3`, `0asis-CODM-1.0.59-anubis-cracked.ipa`.
+- control: Release `codm-ipa-control`, `0asis-CODM-1.0.59-anubis-control.ipa`.
+- `tools/crack/check_codm_ipa.py` compara dos IPA miembro a miembro y volca
+  los segmentos/secciones de anubis (lo ejecuta el job `codm-ipa` como
+  comprobación).
+
 ## Verificación automática (`codm/verify.m` en el harness)
 
 Resultado de ejecutar el arnés de pruebas sobre `anubis` (Mac Catalyst,
