@@ -1,0 +1,109 @@
+{
+  "remarks": "FF Proxy (nuestro)",
+  "log": {
+    "loglevel": "warning"
+  },
+  "dns": {
+    "hosts": {
+      "cloudflare-dns.com": "1.1.1.1",
+      "dl-core.cdn.freefiremobile.com": "34.126.236.75",
+      "dl.ak.freefiremobile.com": "23.53.6.105",
+      "dl.cdn.freefiremobile.com": "23.49.104.214",
+      "dns.google": "8.8.8.8"
+    },
+    "queryStrategy": "UseIPv4",
+    "servers": [
+      "https://cloudflare-dns.com/dns-query",
+      "8.8.8.8"
+    ]
+  },
+  "inbounds": [
+    {
+      "tag": "socks-in",
+      "port": 10808,
+      "listen": "127.0.0.1",
+      "protocol": "socks",
+      "settings": {
+        "auth": "noauth",
+        "udp": true
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "tls",
+          "http"
+        ],
+        "domainsExcluded": [],
+        "metadataOnly": false,
+        "routeOnly": true
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "proxy",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "__DOMAIN__",
+            "port": 443,
+            "users": [
+              {
+                "id": "3f9d2c4a-8b71-4e62-9a15-c2d7e6b40f88",
+                "encryption": "none",
+                "flow": ""
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "__DOMAIN__",
+          "alpn": [
+            "http/1.1"
+          ],
+          "fingerprint": "chrome"
+        },
+        "wsSettings": {
+          "path": "/ffws",
+          "headers": {
+            "Host": "__DOMAIN__"
+          }
+        }
+      }
+    },
+    {
+      "tag": "direct",
+      "protocol": "freedom",
+      "settings": {
+        "domainStrategy": "UseIP"
+      }
+    },
+    {
+      "tag": "block",
+      "protocol": "blackhole"
+    }
+  ],
+  "routing": {
+    "domainStrategy": "AsIs",
+    "rules": [
+      {
+        "type": "field",
+        "domain": [
+          "domain:dl-core.cdn.freefiremobile.com",
+          "domain:dl.ak.freefiremobile.com",
+          "domain:dl.cdn.freefiremobile.com"
+        ],
+        "outboundTag": "proxy"
+      },
+      {
+        "type": "field",
+        "outboundTag": "direct"
+      }
+    ]
+  }
+}

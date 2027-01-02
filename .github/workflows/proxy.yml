@@ -79,12 +79,31 @@ jobs:
             exit 1
           fi
           echo "prueba https://$DOMINIO/ -> $(curl -s -o /dev/null -w '%{http_code}' https://$DOMINIO/)"
+          sed "s/__DOMAIN__/$DOMINIO/g" proxy/happ-template.json > /tmp/cliente.json
+          nohup /tmp/xray/xray run -c /tmp/cliente.json > /tmp/xrayc.log 2>&1 &
+          sleep 4
+          CODIGO=$(curl -s -o /tmp/resp.txt -w '%{http_code}' --max-time 25 \
+            --socks5-hostname 127.0.0.1:10808 \
+            --cacert proxy/ca/mitmproxy-ca-cert.pem \
+            https://dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/versioninfo || true)
+          echo "prueba extremo a extremo: HTTP $CODIGO"
+          head -c 200 /tmp/resp.txt || true
+          echo
+          if [ "$CODIGO" != "200" ]; then
+            echo "--- xray cliente"; tail -20 /tmp/xrayc.log
+            echo "--- xray servidor"; tail -20 /tmp/xray.log
+            echo "--- mitm"; tail -20 /tmp/mitm.log
+            echo "--- ngrok"; tail -20 /tmp/ngrok.log
+          fi
+          pkill -f "cliente.json" || true
+          mkdir -p catalog/ffproxy
+          sed "s/__DOMAIN__/$DOMINIO/g" proxy/happ-template.json > catalog/ffproxy/FF-PROXY.json
           printf '%s\n' "$DOMINIO" > proxy/.domain
           HOY=$(date -u +%F)
           if [ "$(cat proxy/.heartbeat 2>/dev/null)" != "$HOY" ]; then
             printf '%s\n' "$HOY" > proxy/.heartbeat
           fi
-          git add proxy/.domain proxy/.heartbeat
+          git add proxy/.domain proxy/.heartbeat catalog/ffproxy/FF-PROXY.json
           if ! git diff --cached --quiet; then
             git commit -m "proxy: dominio ngrok $DOMINIO ($HOY)"
             git push || true
