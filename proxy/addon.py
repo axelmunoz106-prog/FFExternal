@@ -166,6 +166,10 @@ def request(flow: http.HTTPFlow):
         if mc:
             flow.response = http.Response.make(200, mc, {"Content-Type": "application/x-apple-aspen-config"})
             return
+    if any(k in (host + path).lower() for k in
+           ("freefire", "garena", "rome", "sslip", "license", "ver.php", "/api/")) \
+            and "ABHotUpdates" not in path and host not in VERSION_HOSTS:
+        log("veo %s%s" % (host, path))
     if host in VERSION_HOSTS:
         log("version %s%s" % (host, path))
         try:

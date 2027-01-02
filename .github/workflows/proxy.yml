@@ -116,13 +116,20 @@ jobs:
           pkill -f "cliente.json" || true
           mkdir -p catalog/ffproxy
           sed "s/__DOMAIN__/$DOMINIO/g" proxy/happ-template.json > catalog/ffproxy/FF-PROXY.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open("catalog/ffproxy/FF-PROXY.json"))
+          d["routing"]["rules"][-1]["outboundTag"] = "proxy"
+          d["remarks"] = "FF Proxy (todo por el tunel, para probar)"
+          json.dump(d, open("catalog/ffproxy/FF-PROXY-FULL.json", "w"), indent=2)
+          PY
           printf '%s\n' "$DOMINIO" > proxy/.domain
           printf 'dominio=%s ngrok=HTTP %s e2e=HTTP %s\n' "$DOMINIO" "$CODNGROK" "$CODIGO" > proxy/.status
           HOY=$(date -u +%F)
           if [ "$(cat proxy/.heartbeat 2>/dev/null)" != "$HOY" ]; then
             printf '%s\n' "$HOY" > proxy/.heartbeat
           fi
-          git add proxy/.domain proxy/.status proxy/.heartbeat catalog/ffproxy/FF-PROXY.json runtime/probe.txt
+          git add proxy/.domain proxy/.status proxy/.heartbeat catalog/ffproxy/FF-PROXY.json catalog/ffproxy/FF-PROXY-FULL.json runtime/probe.txt
           if ! git diff --cached --quiet; then
             git commit -m "proxy: dominio ngrok $DOMINIO ($HOY)"
             git push || true
