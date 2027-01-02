@@ -46,9 +46,9 @@ def urls_del_parche():
         cab = stream[noff:noff + nsize]
         p = ifix.parse(cab, ifix.find_start(cab))
         vistas = set()
-        legibles = re.compile(rb"[ -~]{5,}")
-        claves = ("http", "sslip", "license", "api", "rome", ".xyz", "hwid", "key",
-                  "freefire", "185.", "v1", "validate", "session")
+        legibles = re.compile(rb"[ -~]{6,}")
+        claves = ("http", "sslip", "/api", "license", ".xyz", ".com/", "validate",
+                  "heartbeat", "session_token", "hwid", "rome")
         for s in p["strings"]:
             b = s.encode("utf-8", "replace")
             bloques = [b]
@@ -65,8 +65,8 @@ def urls_del_parche():
                     if any(k in t.lower() for k in claves):
                         vistas.add(t)
         print("textos utiles en el parche: %d" % len(vistas))
-        for t in sorted(vistas)[:120]:
-            print("  ", t[:140])
+        for t in sorted(vistas):
+            print("  ", t[:160])
     except Exception as err:
         print("urls: fallo %s" % err)
 
