@@ -1,33 +1,29 @@
 # Proxy propio de Free Fire (nuestra versión de ROMEFFHX)
 
-Servicio para desplegar en Koyeb: un mitmproxy con `addon.py` que entrega al
-juego el parche del menú (bajado de 185.87.255.208 y cacheado al vuelo) y el
-perfil `.mobileconfig` con nuestra CA.
+Un mitmproxy con `addon.py` que entrega al juego el parche del menú (bajado de
+185.87.255.208 y cacheado al vuelo), detrás de un Xray VLESS+WS+TLS publicado
+con el dominio fijo gratuito de ngrok.
 
-## Desplegar en Koyeb
+Todo corre en `.github/workflows/proxy.yml` (GitHub Actions), sin VPS ni
+tarjeta. Guía para el iPhone: `docs/proxy-happ.md`.
 
-1. Koyeb → **Create Service** → **GitHub** → repositorio `FFExternal`.
-2. Build: **Dockerfile**, ruta `proxy/Dockerfile`, *work directory* `proxy`.
-3. Puerto: `8000` (Docker). Instancia: **Free / Starter**.
-4. En *Environment variables* cambia `PROXY_USER` y `PROXY_PASS` (las
-   credenciales que irán en Happ). Koyeb asigna la variable `PORT`.
-5. Al crear, activa el **TCP proxy** del puerto 8000: te da un host tipo
-   `xxx.koyeb.app` y un puerto público. Esos dos datos van en Happ.
-6. Abre `http://<host>:<puerto>/ca` en Safari: instala el perfil y activa
-   *Ajustes → General → Información → Ajustes de confianza de certificados*
-   para `mitmproxy`.
+## Cómo funciona
 
-## Túnel por GitHub Actions
+- ngrok (`https://chess-unnatural-unruly.ngrok-free.dev`) → Xray servidor
+  (`proxy/xray-server.json`, VLESS+WS en `/ffws`, puerto local 8081) →
+  mitmproxy (127.0.0.1:8000, usuario `ffproxy` / clave `1`).
+- La CA fija está en `proxy/ca/` y el perfil en `proxy/ca.mobileconfig`.
+- El workflow publica `proxy/.domain`, `proxy/.status` y la config lista para
+  Happ en `catalog/ffproxy/FF-PROXY.json`, y prueba de extremo a extremo con un
+  cliente Xray real. Si la prueba falla, el job termina en error para ver el
+  log.
 
-El workflow `.github/workflows/proxy.yml` levanta mitmproxy + ngrok (secreto
-`NGROK_TOKEN`) y escribe la dirección del túnel en `proxy/.tunnel`.
+## Probar a mano (en una máquina con Xray)
 
-## Probar
+    xray run -c catalog/ffproxy/FF-PROXY.json
+    curl --socks5-hostname 127.0.0.1:10808 \
+      --cacert proxy/ca/mitmproxy-ca-cert.pem \
+      https://dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/versioninfo
 
-```sh
-curl -x http://USUARIO:CLAVE@HOST:PUERTO \
-  https://dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/versioninfo
-```
-
-Debe contestar `200` con `1.135.11`. El `fileinfo` y el `codepatch` salen de la
-caché de `addon.py`.
+Debe contestar `200`. El `fileinfo` y el `codepatch` salen de la caché de
+`addon.py`.
