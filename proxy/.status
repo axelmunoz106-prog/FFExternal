@@ -1,1 +1,1 @@
-dominio=chess-unnatural-unruly.ngrok-free.dev e2e=HTTP 000
+dominio=chess-unnatural-unruly.ngrok-free.dev ngrok=HTTP 502 e2e=HTTP 000
