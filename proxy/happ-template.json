@@ -102,6 +102,7 @@
       },
       {
         "type": "field",
+        "network": "tcp,udp",
         "outboundTag": "direct"
       }
     ]
