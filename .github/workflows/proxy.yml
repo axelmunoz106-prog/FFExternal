@@ -37,8 +37,13 @@ jobs:
         run: |
           mkdir -p proxy/ca
           if [ ! -f proxy/ca/mitmproxy-ca.pem ]; then
-            timeout 15 python3 -m mitmproxy.tools.main mitmdump --listen-port 8099 \
-              --set cadir="$PWD/proxy/ca" > /tmp/ca.log 2>&1 || true
+            nohup python3 -m mitmproxy.tools.main mitmdump --listen-host 127.0.0.1 \
+              --listen-port 8099 --set cadir="$PWD/proxy/ca" > /tmp/ca.log 2>&1 &
+            sleep 5
+            curl -s -o /dev/null -m 10 -x http://127.0.0.1:8099 https://example.com || true
+            sleep 2
+            pkill -f "listen-port 8099" || true
+            cat /tmp/ca.log
           fi
           ls -l proxy/ca
           python3 proxy/make_profile.py
@@ -75,9 +80,13 @@ jobs:
           fi
           echo "prueba https://$DOMINIO/ -> $(curl -s -o /dev/null -w '%{http_code}' https://$DOMINIO/)"
           printf '%s\n' "$DOMINIO" > proxy/.domain
-          git add proxy/.domain
+          HOY=$(date -u +%F)
+          if [ "$(cat proxy/.heartbeat 2>/dev/null)" != "$HOY" ]; then
+            printf '%s\n' "$HOY" > proxy/.heartbeat
+          fi
+          git add proxy/.domain proxy/.heartbeat
           if ! git diff --cached --quiet; then
-            git commit -m "proxy: dominio ngrok $DOMINIO"
+            git commit -m "proxy: dominio ngrok $DOMINIO ($HOY)"
             git push || true
           fi
           sleep 20000
