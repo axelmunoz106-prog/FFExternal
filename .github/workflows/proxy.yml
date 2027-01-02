@@ -45,7 +45,7 @@ jobs:
           mkdir -p proxy/ca
           if [ ! -f proxy/ca/mitmproxy-ca.pem ]; then
             nohup "$MITMDUMP" --listen-host 127.0.0.1 \
-              --listen-port 8099 --set cadir="$PWD/proxy/ca" > /tmp/ca.log 2>&1 &
+              --listen-port 8099 --set confdir="$PWD/proxy/ca" > /tmp/ca.log 2>&1 &
             sleep 5
             curl -s -o /dev/null -m 10 -x http://127.0.0.1:8099 https://example.com || true
             sleep 2
@@ -53,6 +53,7 @@ jobs:
             cat /tmp/ca.log
           fi
           ls -l proxy/ca
+          if [ -f /tmp/ca.log ]; then tail -20 /tmp/ca.log; fi
           python3 proxy/make_profile.py
           git config user.name github-actions
           git config user.email github-actions@github.com
@@ -69,7 +70,7 @@ jobs:
           if [ -z "$NGROK_TOKEN" ]; then echo "falta el secret NGROK_TOKEN"; exit 1; fi
           nohup "$MITMDUMP" --listen-host 127.0.0.1 --listen-port 8000 \
             --set proxyauth=ffproxy:1 --set block_global=false \
-            --set cadir="$PWD/proxy/ca" --scripts proxy/addon.py > /tmp/mitm.log 2>&1 &
+            --set confdir="$PWD/proxy/ca" --scripts proxy/addon.py > /tmp/mitm.log 2>&1 &
           nohup /tmp/xray/xray run -c proxy/xray-server.json > /tmp/xray.log 2>&1 &
           nohup /tmp/ngrok http 8081 --authtoken "$NGROK_TOKEN" --log stdout --log-format logfmt > /tmp/ngrok.log 2>&1 &
           DOMINIO=""
