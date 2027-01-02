@@ -113,21 +113,7 @@
           "domain:vnversion.ppmainecoonghj.com",
           "domain:185-87-255-208.sslip.io",
           "domain:romeoffhx.xyz",
-          "domain:www.romeoffhx.xyz",
-          "domain:freefiremobile.com",
-          "domain:garenanow.com",
-          "domain:ggpolarbear.com",
-          "domain:ggwhitehawk.com",
-          "domain:ggblueshark.com",
-          "domain:ggpinkpenguin.com",
-          "domain:ppmainecoonghj.com",
-          "domain:redflamenco.com",
-          "domain:purplevioleto.com",
-          "domain:pencilorange.com",
-          "domain:ggbluefox.com",
-          "domain:mocoindia.com",
-          "domain:freefireind.in",
-          "domain:wildflamestudio.com"
+          "domain:www.romeoffhx.xyz"
         ],
         "outboundTag": "proxy"
       },
