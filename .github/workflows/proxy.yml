@@ -107,11 +107,12 @@ jobs:
           mkdir -p catalog/ffproxy
           sed "s/__DOMAIN__/$DOMINIO/g" proxy/happ-template.json > catalog/ffproxy/FF-PROXY.json
           printf '%s\n' "$DOMINIO" > proxy/.domain
+          printf 'dominio=%s e2e=HTTP %s\n' "$DOMINIO" "$CODIGO" > proxy/.status
           HOY=$(date -u +%F)
           if [ "$(cat proxy/.heartbeat 2>/dev/null)" != "$HOY" ]; then
             printf '%s\n' "$HOY" > proxy/.heartbeat
           fi
-          git add proxy/.domain proxy/.heartbeat catalog/ffproxy/FF-PROXY.json
+          git add proxy/.domain proxy/.status proxy/.heartbeat catalog/ffproxy/FF-PROXY.json
           if ! git diff --cached --quiet; then
             git commit -m "proxy: dominio ngrok $DOMINIO ($HOY)"
             git push || true
