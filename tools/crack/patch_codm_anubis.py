@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Descarga el IPA de CODM 1.0.59 con el mod menu Oasis/Anubis, parchea
-anubis.framework para que el Login acepte cualquier key (p. ej. "1") sin
-error de licencia y lo deja en dist/.
+anubis.framework para que el Login con cualquier key (p. ej. "1") no muestre
+el error "License does not exist." y lo deja en dist/.
 
 Parche (anubis, offset = VA porque __TEXT vmaddr=fileoff):
-  0x219738: sub sp, sp, #0x50  (0xd10143ff) -> b 0x21943c (0x17ffff41)
-            el despachador del cuadro de ERROR salta al del cuadro de EXITO
-  0x219600: ldr x21, [x21, #0x20] (0xf94012b5) -> mov x21, xzr (0xaa1f03f5)
-            el cuadro de exito no muestra el subtitulo con el mensaje de error
+  0x2197c8: sub sp, sp, #0x50 (0xd10143ff) -> ret (0xd65f03c0)
+            el bloque que construye y muestra el cuadro de ERROR del login
+            (Error / "License does not exist." / Exit) termina al instante y
+            no se muestra. El resto del flujo queda igual que en el original.
 
 No se toca nada mas: ni el juego, ni anogs/MSDKPIXSensitivity (anti-ban).
 """
@@ -28,8 +28,7 @@ ANUBIS_SHA = "dedc6226de1e41ba482dfb1e497a2227c54ec4fb02a57c0253466785c96c1c76"
 ANUBIS_SIZE = 26374424
 OUT = "dist/0asis-CODM-1.0.59-anubis-cracked.ipa"
 PATCHES = [
-    (0x219738, 0xD10143FF, 0x17FFFF41, "error dispatcher -> success dispatcher"),
-    (0x219600, 0xF94012B5, 0xAA1F03F5, "success subtitle -> nil"),
+    (0x2197C8, 0xD10143FF, 0xD65F03C0, "bloque de error del login -> ret"),
 ]
 
 

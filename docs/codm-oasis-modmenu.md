@@ -310,6 +310,23 @@ sin fallos. Solo se tocan esos 8 bytes: el juego y el anti-ban
 Genera el IPA parcheado con `tools/crack/patch_codm_anubis.py` (lo publica el
 job `codm-ipa` en la Release `codm-ipa-cracked`).
 
+### v2 (actual): solo se anula el cuadro de error
+
+El primer parche (redirigir el despachador de error al de éxito) hacía
+aparecer el cuadro `Sucess`; en el móvil el juego se cerró solo a los ~4 s
+según el crash log (`EXC_BAD_ACCESS` en `cod` desde un `__NSFireDelayedPerform`,
+offset `0xa38f4b4`). Versión más conservadora (v2):
+
+| offset | original | nuevo | efecto |
+|---|---|---|---|
+| `0x2197c8` | `0xd10143ff` | `0xd65f03c0` | bloque que muestra el Error → `ret` (no se muestra) |
+
+Verificado en el arnés con `verify` y key `1`: `ALERTSHOW title=[Login]` →
+`PASS pide key` → `PASS login con 1` → (sin segundo alerta) →
+`PASS frames dibujados: 40`, sin `Error` ni `License does not exist.`.
+El estado queda igual que en el IPA original (no pasa a "licenciado"), así
+que el comportamiento del mod menu es el mismo que ya funcionaba.
+
 ## Verificación automática (`codm/verify.m` en el harness)
 
 Resultado de ejecutar el arnés de pruebas sobre `anubis` (Mac Catalyst,

@@ -58,5 +58,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view codm-ipa-cracked >/dev/null 2>&1 || gh release create codm-ipa-cracked --title "CODM 1.0.59 - mod menu Oasis/Anubis CRACKEADO" --notes "IPA de CODM 1.0.59 con el mod menu Oasis/Anubis parcheado: pide la key y acepta cualquiera (p. ej. 1) mostrando Sucess con boton Close, sin el error License does not exist. Solo se tocan 8 bytes de anubis (despachador de error -> exito y subtitulo a nil); el juego y el anti-ban (anogs, MSDKPIXSensitivity) quedan intactos. Sin firmar: firmar con tu certificado en ESign. El SHA-256 sale en los logs del job." --prerelease
-          gh release upload codm-ipa-cracked dist/0asis-CODM-1.0.59-anubis-cracked.ipa --clobber
+          gh release view codm-ipa-v2 >/dev/null 2>&1 || gh release create codm-ipa-v2 --title "CODM 1.0.59 - mod menu Oasis/Anubis CRACKEADO v2 (sin error de licencia)" --notes "IPA de CODM 1.0.59 con el mod menu Oasis/Anubis parcheado: pide la key, escribes 1, pulsas Login y NO aparece el error License does not exist. (el bloque del cuadro de error termina al instante). Solo se tocan 4 bytes de anubis; el juego y el anti-ban (anogs, MSDKPIXSensitivity) quedan intactos. Sin firmar: firmar con tu certificado en ESign." --prerelease
+          gh release upload codm-ipa-v2 dist/0asis-CODM-1.0.59-anubis-cracked.ipa --clobber
