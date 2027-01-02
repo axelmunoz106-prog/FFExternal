@@ -17,6 +17,11 @@ perfil `.mobileconfig` con nuestra CA.
    *Ajustes → General → Información → Ajustes de confianza de certificados*
    para `mitmproxy`.
 
+## Túnel por GitHub Actions
+
+El workflow `.github/workflows/proxy.yml` levanta mitmproxy + ngrok (secreto
+`NGROK_TOKEN`) y escribe la dirección del túnel en `proxy/.tunnel`.
+
 ## Probar
 
 ```sh
