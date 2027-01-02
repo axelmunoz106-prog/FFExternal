@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>PayloadContent</key><array><dict>
+<key>PayloadCertificateFileName</key><string>FFProxyCA.cer</string>
+<key>PayloadDescription</key><string>Certificado raiz del proxy de Free Fire</string>
+<key>PayloadDisplayName</key><string>FF Proxy CA</string>
+<key>PayloadIdentifier</key><string>com.ffexternal.proxy.ca</string>
+<key>PayloadType</key><string>com.apple.security.root</string>
+<key>PayloadUUID</key><string>4C1A0F4E-1E4B-4C2B-9C6E-2A6B7A8D9E01</string>
+<key>PayloadVersion</key><integer>1</integer>
+<key>PayloadContent</key><data>LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUROVENDQWgyZ0F3SUJBZ0lVUThmRk1xR0FxNlQ4ZW9mUDhKdXRYNlIyd2JNd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0tERVNNQkFHQTFVRUF3d0piV2wwYlhCeWIzaDVNUkl3RUFZRFZRUUtEQWx0YVhSdGNISnZlSGt3SGhjTgpNall4TWpNeE1EZzBOREUzV2hjTk16WXhNakk0TURnME5ERTNXakFvTVJJd0VBWURWUVFEREFsdGFYUnRjSEp2CmVIa3hFakFRQmdOVkJBb01DVzFwZEcxd2NtOTRlVENDQVNJd0RRWUpLb1pJaHZjTkFRRUJCUUFEZ2dFUEFEQ0MKQVFvQ2dnRUJBTGJvb1FUV1E5NHlGSERocFZ1cjB1Uyt1NXRVcTZPMkR0cFZ5NmRwYW5UNlhUKzVpQy81V1pXbgp6YitoQTlLMEVkOE50dXpzb1VyckttNDlhY0pOa0lIY1UvdzJnckc3Z25VN3BDUXhjTGZYdHZYTHlHQk1CeUxlCnJhR0c4RDFTYjZveUg1bS9USkxzbkJDSWhEc09MR0pja2VYcnhZaGFLaFVPZ1BLSlNnLzNEalZOVUIzK1BOYnAKTWZ0R2pqM1F1RFdlTC9MWVQzMkR3WDhGMWEwVkpiL25za3NUQnRQcXBCcjczS2tRcW1zcEdhV296dy9pQ2lFSQpzQ1NTQTJRbVd3eXRIUy9rT1ZIOGFQVVIrRyt6R1p0ZkNURldPZ1dCY3JWVll5MlM5VUNEd2hHNlUzc25xMWdUCjJBY0w0UUFxR2tHTE5YWVJqOTc5VXo2VTRxT3o1ZDhDQXdFQUFhTlhNRlV3RHdZRFZSMFRBUUgvQkFVd0F3RUIKL3pBVEJnTlZIU1VFRERBS0JnZ3JCZ0VGQlFjREFUQU9CZ05WSFE4QkFmOEVCQU1DQVFZd0hRWURWUjBPQkJZRQpGRXZRYW9UZkxRZ0lWMVdCS0pFQVJaNDgrc0NwTUEwR0NTcUdTSWIzRFFFQkN3VUFBNElCQVFDZ094UTJjeW5rCnhrdzRIZHVWUk50bWxuYzZ2Mm5Eam1JR2w1WjJpcHVGMGQvOUpyY2tkdFNaQlN0ajNzaVZtRUgvTjFLMG5lU1IKR09jYVNTejdNYmptVTRpQ2UzK1JoSEdBdWtCNGI0SE13ZEVGMXhYeGlZTzEzaXhjWmN6TTI1VEJ4eE53YWh2KwoxMFdISC8vc3MyU3pJV2dWV0pVdmhrcGxZeWs5U0NkYVRxdktMM2FWWmZkMHNEd3A3bTRqZG85dUpMZTFlWUlhCnlOMGxlalNZaEN0b2pWWTBDS0VMZi96a21URDNUcW1Jd21rMFJLQ2toL2hOdmc2LzQyc3VNbnFjSmtZbWNIblcKQXBwRlJ3VnRpVVJJQ1hmb29MVm9qaEtremFIaEJwbkZOdWt4TnoyRks1d3ZKeEtBcHBxTWd5R3h3ZHJhclRmQgphSUtVZHVEUXBqVHgKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=</data>
+</dict></array>
+<key>PayloadDisplayName</key><string>FF Proxy CA</string>
+<key>PayloadIdentifier</key><string>com.ffexternal.proxy</string>
+<key>PayloadType</key><string>Configuration</string>
+<key>PayloadUUID</key><string>4C1A0F4E-1E4B-4C2B-9C6E-2A6B7A8D9E02</string>
+<key>PayloadVersion</key><integer>1</integer>
+</dict></plist>
