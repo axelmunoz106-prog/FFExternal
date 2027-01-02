@@ -225,6 +225,40 @@ También hay una vía gratis oficial mientras tanto: el bot
 `www.fluoritereseller.com` son la web y el panel Flask de revendedor del
 mismo servidor (`fluoritereseller.com` es el mismo panel del puerto 5000).
 
+### Los opcodes y los métodos de la licencia
+
+IFix **baraja los números de opcode** en cada proyecto
+(`ShuffleInstruction`), así que no sirve la tabla de serie (`Nop = 0 …` de
+InjectFix). Deduciéndola por el uso de los operandos y por la estructura de
+los 390 métodos:
+
+| code | opcode | cómo se reconoce |
+| --- | --- | --- |
+| `175` | `CallExtern` | el operando bajo (`o & 0xFFFF`) es un id de la tabla de 273 firmas externas |
+| `16` | `Ldstr` | operando siempre 0..2207 (los 2 208 strings internos) |
+| `180` | `Ldc_I4` | constantes enteras grandes (23 118 usos) |
+| `3` | `Ldc_R4` | constantes como `1056964608` = 1.0f |
+| `144`, `154` | `Ldfld`/`Stfld` | operandos siempre 0..689 (los 690 campos del parche) |
+| `136` | `Ret` | es la última instrucción de los 390 métodos |
+
+Con eso ya salen los métodos que hablan con la API de licencias (los que
+llaman a `UnityWebRequest`/`SimpleJSON`):
+
+| método | instrucciones | qué hace |
+| --- | --- | --- |
+| `255` | 602 | `SendWebRequest`, `get_isDone`, `get_error`, `get_text`, `JSONNode.Parse`, `get_Item`, `get_AsInt`, `get_Value` → lee la respuesta de la API |
+| `157` | 158 | `SetRequestHeader` + `SendWebRequest` + `Dispose` (monta la petición) |
+| `29` | 73 | `UnityWebRequest.Get` + `SetRequestHeader` + `SendWebRequest` |
+| `172` | 111 | `get_downloadHandler`, `get_error`, `get_isDone`, `get_text` (espera la respuesta) |
+| `251` | 148 | `get_isDone`, `get_error` (bucle de espera) |
+
+El código está **ofuscado** además de barajado: las constantes van partidas
+(`Ldc_I4 666251357`, el campo `ePIjqzK7eXlFI`, `Ldc_I4 1111401460`…), los
+nombres de campo son aleatorios (`hdGZz80FX8`, `mQ4ZxH2K`, `JDDGgDcu7TY`) y
+los strings están en base64. Falta terminar de identificar el resto de opcodes
+(saltos, `Ldnull`, `Ldloc/Stloc`, `Ceq`, `Brfalse`…) para leer la condición de
+"licencia válida" y parchearla.
+
 ## Estado y siguiente paso
 
 La API de licencias está online y el proxy ya salió del mantenimiento (ver
