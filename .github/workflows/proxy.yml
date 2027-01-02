@@ -88,16 +88,24 @@ jobs:
           fi
           CODNGROK=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://$DOMINIO/ || true)
           echo "prueba https://$DOMINIO/ -> $CODNGROK"
+          mkdir -p runtime
+          python3 proxy/probe.py > runtime/probe.txt 2>&1 || true
+          echo "--- ROMEO directo"; cat runtime/probe.txt
           sed "s/__DOMAIN__/$DOMINIO/g" proxy/happ-template.json > /tmp/cliente.json
           nohup /tmp/xray/xray run -c /tmp/cliente.json > /tmp/xrayc.log 2>&1 &
           sleep 4
-          CODIGO=$(curl -s -o /tmp/resp.txt -w '%{http_code}' --max-time 25 \
-            --socks5-hostname 127.0.0.1:10808 \
-            --cacert proxy/ca/mitmproxy-ca-cert.pem \
-            https://dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/versioninfo 2>/tmp/curl.log || true)
-          echo "prueba extremo a extremo: HTTP $CODIGO"
-          head -c 200 /tmp/resp.txt || true
-          echo
+          CODIGO=""
+          for F in versioninfo fileinfo codepatch/assembly-csharp-patch; do
+            OUT="/tmp/$(echo "$F" | tr '/' '_')"
+            CODE=$(curl -s -o "$OUT" -w '%{http_code}' --max-time 40 \
+              --socks5-hostname 127.0.0.1:10808 \
+              --cacert proxy/ca/mitmproxy-ca-cert.pem \
+              "https://dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/$F" 2>/tmp/curl.log || true)
+            BYTES=$(stat -c%s "$OUT" 2>/dev/null || echo 0)
+            echo "por el proxy: $F -> HTTP $CODE, $BYTES bytes" | tee -a runtime/probe.txt
+            if [ "$F" = "versioninfo" ]; then CODIGO="$CODE"; fi
+          done
+          echo "prueba extremo a extremo: versioninfo HTTP $CODIGO"
           if [ "$CODIGO" != "200" ]; then
             echo "--- curl"; tail -20 /tmp/curl.log
             echo "--- xray cliente"; tail -30 /tmp/xrayc.log
@@ -114,10 +122,24 @@ jobs:
           if [ "$(cat proxy/.heartbeat 2>/dev/null)" != "$HOY" ]; then
             printf '%s\n' "$HOY" > proxy/.heartbeat
           fi
-          git add proxy/.domain proxy/.status proxy/.heartbeat catalog/ffproxy/FF-PROXY.json
+          git add proxy/.domain proxy/.status proxy/.heartbeat catalog/ffproxy/FF-PROXY.json runtime/probe.txt
           if ! git diff --cached --quiet; then
             git commit -m "proxy: dominio ngrok $DOMINIO ($HOY)"
             git push || true
           fi
           if [ "$CODIGO" != "200" ]; then exit 1; fi
-          sleep 20000
+          for i in $(seq 1 120); do
+            sleep 150
+            if [ -f runtime/seen.log ]; then
+              cp runtime/seen.log /tmp/seen.cur
+              if ! cmp -s /tmp/seen.cur /tmp/seen.prev 2>/dev/null; then
+                cp /tmp/seen.cur /tmp/seen.prev
+                git pull --rebase --quiet || git rebase --abort || true
+                git add runtime/seen.log
+                if ! git diff --cached --quiet; then
+                  git commit -q -m "runtime: peticiones del juego" || true
+                  git push --quiet || true
+                fi
+              fi
+            fi
+          done

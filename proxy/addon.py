@@ -13,6 +13,7 @@ import os
 import socket
 import ssl
 import threading
+import time
 import base64
 import urllib.request
 from pathlib import Path
@@ -98,6 +99,22 @@ def mobileconfig():
 </dict></plist>""" % b64).encode()
 
 
+def log(msg):
+    """Apunta lo que pide el juego en runtime/seen.log (lo publica el workflow)."""
+    try:
+        p = Path("runtime/seen.log")
+        p.parent.mkdir(exist_ok=True)
+        line = "%s %s\n" % (time.strftime("%H:%M:%S"), msg)
+        with _lock:
+            with p.open("a") as f:
+                f.write(line)
+            if p.stat().st_size > 200000:
+                lines = p.read_text().splitlines()[-1500:]
+                p.write_text("\n".join(lines) + "\n")
+    except Exception as err:
+        print("log fallo: %s" % err, flush=True)
+
+
 def request(flow: http.HTTPFlow):
     host = flow.request.pretty_host
     path = flow.request.path
@@ -106,12 +123,21 @@ def request(flow: http.HTTPFlow):
         if mc:
             flow.response = http.Response.make(200, mc, {"Content-Type": "application/x-apple-aspen-config"})
             return
-    if host in HOSTS and path.startswith("/live/ABHotUpdates/ios/%s/" % VER):
-        name = path.split("/%s/" % VER, 1)[1]
+    if host in HOSTS and "/ABHotUpdates/" in path:
+        log("pide %s%s" % (host, path))
+        name = None
+        if path.startswith("/live/ABHotUpdates/ios/%s/" % VER):
+            name = path.split("/%s/" % VER, 1)[1]
         if name in FILES:
             body = get(name)
             if body is not None:
+                log("  servido %s (%d bytes)" % (name, len(body)))
                 flow.response = http.Response.make(200, body, {
                     "Content-Type": "application/octet-stream",
                     "Connection": "close",
                 })
+            else:
+                log("  fallo bajando %s, sigue al CDN real" % name)
+        else:
+            log("  no interceptado, sigue al CDN real")
+
