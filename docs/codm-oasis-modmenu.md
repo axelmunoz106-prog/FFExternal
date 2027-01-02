@@ -281,6 +281,35 @@ Probadas como key, todas dan `License does not exist.`: `1`, `2`, la
 constante de 32 caracteres, la huella de 16 bytes en hex (`C8858C52…`) y
 variantes en minúsculas. Queda pendiente el parche que fuerce la rama buena.
 
+## Parche de licencia (acepta cualquier key, sin error)
+
+En `anubis` hay dos despachadores de alerta que usa la función de login
+(`0x64c8`) según el resultado:
+
+- **éxito**: `0x21943c` → bloque `0x2194cc` → `showSuccess:title:subTitle:
+  closeButtonTitle:duration:` con título `Sucess`, subtítulo = cadena
+  capturada y botón `Close`.
+- **error**: `0x219738` → bloque `0x2197c8` → `showError:title:subTitle:
+  closeButtonTitle:duration:` con título `Error`, subtítulo
+  `License does not exist.` y botón `Exit`.
+
+Parche (8 bytes en `anubis`, `__TEXT` vmaddr = fileoff):
+
+| offset | original | nuevo | efecto |
+|---|---|---|---|
+| `0x219738` | `0xd10143ff` | `0x17ffff41` | `sub sp,#0x50` → `b 0x21943c`: el cuadro de error salta al de éxito |
+| `0x219600` | `0xf94012b5` | `0xaa1f03f5` | `ldr x21,[x21,#0x20]` → `mov x21,xzr`: el subtítulo del éxito queda vacío |
+
+Verificado en el harness con `verify` sobre el `anubis` parcheado y key `1`:
+`ALERTSHOW title=[Login]` → `PASS pide key` → `PASS login con 1` →
+`ALERTSHOW title=[Sucess]`, `INFO final alert title=[Sucess] body=[nil]`,
+`btn=[Close]`, sin `Error` ni `License does not exist.`, y 40 frames de ImGui
+sin fallos. Solo se tocan esos 8 bytes: el juego y el anti-ban
+(`anogs`, `MSDKPIXSensitivity`) quedan intactos.
+
+Genera el IPA parcheado con `tools/crack/patch_codm_anubis.py` (lo publica el
+job `codm-ipa` en la Release `codm-ipa-cracked`).
+
 ## Verificación automática (`codm/verify.m` en el harness)
 
 Resultado de ejecutar el arnés de pruebas sobre `anubis` (Mac Catalyst,
