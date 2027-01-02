@@ -45,28 +45,29 @@ def urls_del_parche():
         noff, nsize, _ = max(nodes, key=lambda n: n[1])
         cab = stream[noff:noff + nsize]
         p = ifix.parse(cab, ifix.find_start(cab))
-        vistas = set()
-        legibles = re.compile(rb"[ -~]{6,}")
-        claves = ("http", "sslip", "/api", "license", ".xyz", ".com/", "validate",
-                  "heartbeat", "session_token", "hwid", "rome")
-        for s in p["strings"]:
+        print("muestra de strings decodificados:")
+        for i, s in enumerate(p["strings"][:40]):
             b = s.encode("utf-8", "replace")
-            bloques = [b]
             try:
                 d = base64.b64decode(b + b"=" * (-len(b) % 4))
-                bloques.append(d)
-                if len(d) > 33 and d[0] in (1, 2):
-                    bloques.append(d[33:])
+            except Exception as err:
+                print("  [%d] no base64: %s" % (i, err))
+                continue
+            print("  [%d] %d bytes: %r" % (i, len(d), d[:90]))
+        print("strings con http/sslip/license tras decodificar:")
+        hallados = 0
+        for i, s in enumerate(p["strings"]):
+            b = s.encode("utf-8", "replace")
+            try:
+                d = base64.b64decode(b + b"=" * (-len(b) % 4))
             except Exception:
-                pass
-            for c in bloques:
-                for m in legibles.findall(c):
-                    t = m.decode("ascii", "replace").strip()
-                    if any(k in t.lower() for k in claves):
-                        vistas.add(t)
-        print("textos utiles en el parche: %d" % len(vistas))
-        for t in sorted(vistas):
-            print("  ", t[:160])
+                continue
+            low = d.lower()
+            if b"http" in low or b"sslip" in low or b"license" in low or b"/api" in low:
+                print("  [%d] %r" % (i, d[:160]))
+                hallados += 1
+                if hallados >= 40:
+                    break
     except Exception as err:
         print("urls: fallo %s" % err)
 
