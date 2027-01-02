@@ -27,17 +27,25 @@ VER = "1.135.11"
 FILES = ["versioninfo", "fileinfo", "codepatch/assembly-csharp-patch"]
 HOSTS = {CDN, "dl.ak.freefiremobile.com", "dl.cdn.freefiremobile.com"}
 UA = "UnityPlayer/2018.4.12f1 (UnityWebRequest/1.0, libcurl/8.5.0-DEV)"
+VERSION_HOSTS = {
+    "version.ggwhitehawk.com",
+    "version.common.redflamenco.com",
+    "version.ffmax.pencilorange.com",
+    "version.ffmax.purplevioleto.com",
+    "vnversion.ggpinkpenguin.com",
+    "vnversion.ppmainecoonghj.com",
+}
 
 _cache = {}
 _lock = threading.Lock()
 
 
-def fetch(path):
+def fetch(path, host=CDN):
     ctx = ssl._create_unverified_context()
     s = ctx.wrap_socket(socket.create_connection((ROMEO_IP, 443), timeout=20),
-                        server_hostname=CDN)
+                        server_hostname=host)
     req = "GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: %s\r\nAccept: */*\r\nConnection: close\r\n\r\n" % (
-        path, CDN, UA)
+        path, host, UA)
     s.sendall(req.encode())
     out = b""
     while True:
@@ -158,6 +166,21 @@ def request(flow: http.HTTPFlow):
         if mc:
             flow.response = http.Response.make(200, mc, {"Content-Type": "application/x-apple-aspen-config"})
             return
+    if host in VERSION_HOSTS:
+        log("version %s%s" % (host, path))
+        try:
+            code, body = fetch(path, host)
+            log("  version -> HTTP %s (%d bytes)" % (code, len(body)))
+            if code == 200 and body:
+                if body[:2] == b"\x1f\x8b":
+                    body = gzip.decompress(body)
+                flow.response = http.Response.make(200, body, {
+                    "Content-Type": "application/json",
+                    "Connection": "close",
+                })
+                return
+        except Exception as err:
+            log("  version fallo: %s" % err)
     if "/api/v1" in path or "sslip.io" in host or "romeoffhx" in host:
         log("api %s %s%s" % (flow.request.method, host, path))
         try:
