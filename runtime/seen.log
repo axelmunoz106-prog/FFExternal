@@ -58,3 +58,16 @@
 11:06:19   servido fileinfo (10797 bytes)
 11:06:19 pide dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/codepatch/assembly-csharp-patch
 11:06:20   servido codepatch/assembly-csharp-patch (469218 bytes)
+11:11:27 veo jkcl20-launches.appsflyersdk.com/api/v6.14/iosevent?app_id=1300146617&buildnumber=6.14.0
+11:11:27 version version.ggwhitehawk.com/live/ver.php?version=1.135.11&lang=es&device=ios&channel=ios&appstore=apple&region=NA&release_version=OB56&whitelist_version=1.9.0&whitelist_sp_version=1.0.0&device_name=iPhone14_5&device_CPU=arm64e&device_GPU=Apple%20A15%20GPU&device_mem=3661
+11:11:29   version -> HTTP 200 (3678 bytes)
+11:11:29 veo jkcl20-inapps.appsflyersdk.com/api/v6.14/iosevent?app_id=1300146617&buildnumber=6.14.0
+11:11:29 veo jkcl20-inapps.appsflyersdk.com/api/v6.14/iosevent?app_id=1300146617&buildnumber=6.14.0
+11:11:30 version version.common.redflamenco.com/live/ver.php?version=1.135.11&lang=es&device=ios&channel=ios&appstore=apple&region=NA&release_version=OB56&whitelist_version=1.9.0&whitelist_sp_version=1.0.0&device_name=iPhone14_5&device_CPU=arm64e&device_GPU=Apple%20A15%20GPU&device_mem=3661
+11:11:31   version -> HTTP 200 (3678 bytes)
+11:11:33 veo jkcl20-inapps.appsflyersdk.com/api/v6.14/iosevent?app_id=1300146617&buildnumber=6.14.0
+11:11:33 version version.common.redflamenco.com/live/ver.php?version=1.135.11&lang=es&device=ios&channel=ios&appstore=apple&region=NA&release_version=OB56&whitelist_version=1.9.0&whitelist_sp_version=1.0.0&device_name=iPhone14_5&device_CPU=arm64e&device_GPU=Apple%20A15%20GPU&device_mem=3661
+11:11:35   version -> HTTP 200 (3682 bytes)
+11:11:36 veo jkcl20-inapps.appsflyersdk.com/api/v6.14/iosevent?app_id=1300146617&buildnumber=6.14.0
+11:11:37 version version.common.redflamenco.com/live/ver.php?version=1.135.11&lang=es&device=ios&channel=ios&appstore=apple&region=NA&release_version=OB56&whitelist_version=1.9.0&whitelist_sp_version=1.0.0&device_name=iPhone14_5&device_CPU=arm64e&device_GPU=Apple%20A15%20GPU&device_mem=3661
+11:11:38   version -> HTTP 200 (3678 bytes)
