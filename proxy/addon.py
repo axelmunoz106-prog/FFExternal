@@ -1,0 +1,114 @@
+"""Addon de mitmproxy: proxy de Free Fire con el parche de ROMEOFFHX.
+
+- Intercepta el hotupdate del juego (versioninfo, fileinfo, codepatch) y
+  entrega los archivos que capturamos del proxy de ROMEOFFHX, asi el juego
+  recibe el menú sin depender de su servidor.
+- Todo lo demas pasa a los servidores reales.
+- En http://<host>:<puerto>/ca entrega el perfil .mobileconfig con nuestra CA
+  para instalarlo en el iPhone.
+"""
+
+import gzip
+import os
+import socket
+import ssl
+import threading
+import base64
+import urllib.request
+from pathlib import Path
+
+from mitmproxy import http
+
+ROMEO_IP = "185.87.255.208"
+CDN = "dl-core.cdn.freefiremobile.com"
+VER = "1.135.11"
+FILES = ["versioninfo", "fileinfo", "codepatch/assembly-csharp-patch"]
+HOSTS = {CDN, "dl.ak.freefiremobile.com", "dl.cdn.freefiremobile.com"}
+UA = "UnityPlayer/2018.4.12f1 (UnityWebRequest/1.0, libcurl/8.5.0-DEV)"
+
+_cache = {}
+_lock = threading.Lock()
+
+
+def fetch(path):
+    ctx = ssl._create_unverified_context()
+    s = ctx.wrap_socket(socket.create_connection((ROMEO_IP, 443), timeout=20),
+                        server_hostname=CDN)
+    req = "GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: %s\r\nAccept: */*\r\nConnection: close\r\n\r\n" % (
+        path, CDN, UA)
+    s.sendall(req.encode())
+    out = b""
+    while True:
+        c = s.recv(65536)
+        if not c:
+            break
+        out += c
+    s.close()
+    head, _, body = out.partition(b"\r\n\r\n")
+    code = int(head.split(b"\r\n")[0].split()[1])
+    return code, body
+
+
+def get(name):
+    with _lock:
+        if name in _cache:
+            return _cache[name]
+    path = "/live/ABHotUpdates/ios/%s/%s" % (VER, name)
+    try:
+        code, body = fetch(path)
+    except Exception as err:
+        print("fallo bajando %s: %s" % (name, err), flush=True)
+        return None
+    if code != 200:
+        print(" %s -> HTTP %s" % (name, code), flush=True)
+        return None
+    with _lock:
+        _cache[name] = body
+    print("cacheado %s (%d bytes)" % (name, len(body)), flush=True)
+    return body
+
+
+def mobileconfig():
+    ca = Path(os.path.expanduser("~/.mitmproxy/mitmproxy-ca-cert.pem"))
+    if not ca.exists():
+        return None
+    b64 = base64.b64encode(ca.read_bytes()).decode()
+    return ("""<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>PayloadContent</key><array><dict>
+<key>PayloadCertificateFileName</key><string>FFProxyCA.cer</string>
+<key>PayloadDescription</key><string>Certificado raiz del proxy de Free Fire</string>
+<key>PayloadDisplayName</key><string>FF Proxy CA</string>
+<key>PayloadIdentifier</key><string>com.ffexternal.proxy.ca</string>
+<key>PayloadType</key><string>com.apple.security.root</string>
+<key>PayloadUUID</key><string>4C1A0F4E-1E4B-4C2B-9C6E-2A6B7A8D9E01</string>
+<key>PayloadVersion</key><integer>1</integer>
+<key>PayloadCertificateFileName</key><string>ffproxyca.cer</string>
+<key>PayloadContent</key><data>%s</data>
+</dict></array>
+<key>PayloadDisplayName</key><string>FF Proxy CA</string>
+<key>PayloadIdentifier</key><string>com.ffexternal.proxy</string>
+<key>PayloadType</key><string>Configuration</string>
+<key>PayloadUUID</key><string>4C1A0F4E-1E4B-4C2B-9C6E-2A6B7A8D9E02</string>
+<key>PayloadVersion</key><integer>1</integer>
+</dict></plist>""" % b64).encode()
+
+
+def request(flow: http.HTTPFlow):
+    host = flow.request.pretty_host
+    path = flow.request.path
+    if path.startswith("/ca"):
+        mc = mobileconfig()
+        if mc:
+            flow.response = http.Response.make(200, mc, {"Content-Type": "application/x-apple-aspen-config"})
+            return
+    if host in HOSTS and path.startswith("/live/ABHotUpdates/ios/%s/" % VER):
+        name = path.split("/%s/" % VER, 1)[1]
+        if name in FILES:
+            body = get(name)
+            if body is not None:
+                flow.response = http.Response.make(200, body, {
+                    "Content-Type": "application/octet-stream",
+                    "Connection": "close",
+                })
