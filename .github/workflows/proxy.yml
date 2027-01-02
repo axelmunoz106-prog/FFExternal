@@ -90,7 +90,15 @@ jobs:
           echo "prueba https://$DOMINIO/ -> $CODNGROK"
           mkdir -p runtime
           python3 proxy/probe.py > runtime/probe.txt 2>&1 || true
-          echo "--- ROMEO directo"; cat runtime/probe.txt
+          echo "--- ROMEO directo"; head -5 runtime/probe.txt
+          if [ -f /tmp/cab.bin ]; then
+            python3 tools/crack/ifix_dis.py /tmp/cab.bin list > runtime/ifix-list.txt 2>&1 || true
+            : > runtime/ifix-dis.txt
+            for M in 255 157 29 172 251; do
+              echo "=== metodo $M" >> runtime/ifix-dis.txt
+              python3 tools/crack/ifix_dis.py /tmp/cab.bin disasm $M >> runtime/ifix-dis.txt 2>&1 || true
+            done
+          fi
           sed "s/__DOMAIN__/$DOMINIO/g" proxy/happ-template.json > /tmp/cliente.json
           nohup /tmp/xray/xray run -c /tmp/cliente.json > /tmp/xrayc.log 2>&1 &
           sleep 4
@@ -131,6 +139,9 @@ jobs:
             printf '%s\n' "$HOY" > proxy/.heartbeat
           fi
           git add proxy/.domain proxy/.status proxy/.heartbeat catalog/ffproxy/FF-PROXY.json catalog/ffproxy/FF-PROXY-FULL.json runtime/probe.txt
+          for F in runtime/ifix-list.txt runtime/ifix-dis.txt; do
+            if [ -f "$F" ]; then git add "$F"; fi
+          done
           if ! git diff --cached --quiet; then
             git commit -m "proxy: dominio ngrok $DOMINIO ($HOY)"
             git push || true

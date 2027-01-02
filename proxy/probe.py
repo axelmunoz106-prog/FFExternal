@@ -44,6 +44,8 @@ def urls_del_parche():
         _, _, _, nodes, stream = unityfs.read_bundle(raw)
         noff, nsize, _ = max(nodes, key=lambda n: n[1])
         cab = stream[noff:noff + nsize]
+        with open("/tmp/cab.bin", "wb") as fh:
+            fh.write(cab)
         p = ifix.parse(cab, ifix.find_start(cab))
         print("muestra de strings decodificados:")
         for i, s in enumerate(p["strings"][:40]):
