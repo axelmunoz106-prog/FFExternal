@@ -9,7 +9,9 @@
       "dl-core.cdn.freefiremobile.com": "34.126.236.75",
       "dl.ak.freefiremobile.com": "23.53.6.105",
       "dl.cdn.freefiremobile.com": "23.49.104.214",
-      "dns.google": "8.8.8.8"
+      "dns.google": "8.8.8.8",
+      "185-87-255-208.sslip.io": "185.87.255.208",
+      "romeoffhx.xyz": "185.87.255.208"
     },
     "queryStrategy": "UseIPv4",
     "servers": [
@@ -96,7 +98,10 @@
         "domain": [
           "domain:dl-core.cdn.freefiremobile.com",
           "domain:dl.ak.freefiremobile.com",
-          "domain:dl.cdn.freefiremobile.com"
+          "domain:dl.cdn.freefiremobile.com",
+          "domain:185-87-255-208.sslip.io",
+          "domain:romeoffhx.xyz",
+          "domain:www.romeoffhx.xyz"
         ],
         "outboundTag": "proxy"
       },

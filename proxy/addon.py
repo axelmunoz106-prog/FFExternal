@@ -9,6 +9,7 @@
 """
 
 import gzip
+import json
 import os
 import socket
 import ssl
@@ -115,6 +116,40 @@ def log(msg):
         print("log fallo: %s" % err, flush=True)
 
 
+def licencia(flow):
+    """Contesta a la API de licencia de ROMEOFFHX como si la key fuera valida."""
+    texto = ""
+    try:
+        texto = flow.request.get_text(strict=False) or ""
+    except Exception:
+        texto = ""
+    try:
+        datos = json.loads(texto)
+    except Exception:
+        datos = {}
+    key = datos.get("key") or "FFEXTERNAL0000001"
+    hwid = datos.get("hwid") or "ffexternal"
+    data = {
+        "valid": True,
+        "active": True,
+        "status": "active",
+        "plan": "lifetime",
+        "key": key,
+        "hwid": hwid,
+        "session_token": "ffexternal-session-token",
+        "token": "ffexternal-session-token",
+        "expires_at": "2035-01-01T00:00:00.000Z",
+        "expiresAt": "2035-01-01T00:00:00.000Z",
+    }
+    return json.dumps({
+        "success": True,
+        "status": "success",
+        "code": "OK",
+        "message": "License valid",
+        "data": data,
+    })
+
+
 def request(flow: http.HTTPFlow):
     host = flow.request.pretty_host
     path = flow.request.path
@@ -123,6 +158,15 @@ def request(flow: http.HTTPFlow):
         if mc:
             flow.response = http.Response.make(200, mc, {"Content-Type": "application/x-apple-aspen-config"})
             return
+    if "/api/v1" in path or "sslip.io" in host or "romeoffhx" in host:
+        log("api %s %s%s" % (flow.request.method, host, path))
+        try:
+            log("  cuerpo: %s" % (flow.request.get_text(strict=False) or "")[:200])
+        except Exception:
+            pass
+        flow.response = http.Response.make(
+            200, licencia(flow), {"Content-Type": "application/json"})
+        return
     if "ABHotUpdates" in path:
         log("pide %s%s" % (host, path))
         name = None
