@@ -95,3 +95,12 @@ Para que el código que usa la app no salga antes de tiempo: swizzlear
 - El menú dibuja: toast `##TOAST0` → `Success` /
   `Payload has been successfully extracted.`, lista de armas, `Enemies Count`,
   y el pie `0asis.app / Build Date / Client Version`.
+
+
+## verify.m (prueba automática)
+
+Ejecuta y comprueba: inicio, interruptores de los 6 iconos (flags en
+`__bss`: tipo 1 `0xc2ac14`, tipo 2 `0xc2adc4`, tipo 3 `0xc2ae1c`), diálogo
+`Login / Insert your license key to proceed!`, envío de la key `1` por el
+camino real (`buttonTapped:` → `actionBlock` → `0x64c8`) y 40 frames de ImGui.
+Salida esperada: cinco líneas `PASS` y `fin`.

@@ -249,6 +249,38 @@ dibujándose igual. El botón `Exit` hace lo mismo con su `actionBlock` (0xb68c)
 Con lo que se puede probar en el Mac, el diálogo **pide la key** y al enviar
 `1` el flujo del Login termina **sin errores y sin aviso de expiración**.
 
+## Verificación automática (`codm/verify.m` en el harness)
+
+Resultado de ejecutar el arnés de pruebas sobre `anubis` (Mac Catalyst,
+`DYLD_FRAMEWORK_PATH=fw ./verify anubis_cat`):
+
+```
+PASS init
+PASS opciones: los interruptores cambian flags
+PASS pide key: dialogo Login            (título "Login", texto "Insert your license key to proceed!")
+PASS login con 1 (sin excepcion)
+PASS frames dibujados: 40
+```
+
+- `opciones`: los 6 iconos flotantes (`floatingMenuView/MenuToggle/FightToggle`
+  y sus `...Two`) son `VRFloatingView` de tipo 2, 1 y 3; su `didTapIconView`
+  conmuta los flags del mod menu en `__bss`:
+  tipo 1 → `0xc2ac14`, tipo 2 → `0xc2adc4` (si `0xc2ae54`), tipo 3 → `0xc2ae1c`
+  (si `0xc2ae1d`). Se comprueba que cada toque cambia el flag correspondiente.
+- `pide key`: al cargar la licencia (`0xc930`) aparece el `SKTAlertView` con
+  título `Login` y texto `Insert your license key to proceed!`, campo
+  `SCLTextView` y botones `Login`/`Exit`.
+- `login con 1`: se escribe `1` en el campo y se pulsa `Login` (se invoca
+  `buttonTapped:` → `actionBlock` → `0x64c8("1")`): sin excepción, sin error,
+  sin caducidad y sin red.
+- `frames`: 40 frames seguidos de ImGui (`NewFrame` → `-[RMTSwapper draw]` →
+  `Render`) sin excepciones ni fallos.
+
+El IPA publicado es **byte a byte el original** (SHA-256
+`1e7bb961e449f7eb8743282c79af0cdd5a5ebf766215cd3fb82b0067573b3015`), así que
+la estructura del mod menu y del juego (incluido el anti-ban embebido `anogs`
+y el `MSDKPIXSensitivity` del IPA) queda intacta.
+
 ## Cómo se extrae sin bajar todo el IPA
 
 ```sh
