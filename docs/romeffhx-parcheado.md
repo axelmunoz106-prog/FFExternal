@@ -172,6 +172,36 @@ Dentro se ven los textos del parche: nombres de métodos y clases parcheados
 parche, que salen cifrados/empaquetados (al decodificarlos no hay texto
 plano). La comprobación de licencia viaja ahí dentro, no en el perfil.
 
+### Los registros del parche (`tools/crack/romeffhx_patch.py`)
+
+El CAB (1 240 064 bytes) tiene dos zonas:
+
+1. Hasta el byte 814 310: las cadenas de metadatos .NET del parche (409
+   cadenas). Entre ellas las que delatan la licencia: `SendWebRequest`,
+   `get_deviceUniqueIdentifier` (el HWID), `OpenURL`, `Parse`, `ToInt64`,
+   `DeleteKey`, `set_timeout`…
+2. Desde 814 310: 425 754 bytes de texto base64 en piezas separadas por 1-2
+   bytes binarios (`0x60`, `0x7c`, `0x84`, `0x88 0x01`…). Cada pieza, al
+   decodificarla, es un registro little-endian:
+
+   | offset | tamaño | qué |
+   | --- | --- | --- |
+   | 0 | 1 | tipo (`0x02` en los 365 que salen) |
+   | 1..4 | uint32 | id del método (3..2168, únicos) |
+   | 5..28 | 24 bytes | campo opaco (¿hash?) |
+   | 29..32 | uint32 | siempre `0` |
+   | 33.. | resto | cuerpo del parche, 34..6532 bytes |
+
+El cuerpo **no es IL legible**: 365 registros de alta entropía, ninguno
+empieza por un opcode de IL válido y no descomprime con zlib, deflate ni LZ4,
+ni sale con XOR de 1 byte, con el campo de 24 bytes ni con el id. Está
+cifrado/empaquetado por el modder.
+
+```sh
+python3 tools/crack/romeffhx_patch.py list            # resume lo que hay
+python3 tools/crack/romeffhx_patch.py patch salida    # deja records.tsv (id, tamaño, 24 bytes)
+```
+
 También hay una vía gratis oficial mientras tanto: el bot
 `https://t.me/romeoffhx_freebot` da una key de prueba de 1 hora (canal
 `t.me/romeoffhx`, mensaje de la prueba gratuita), y `romeoffhx.xyz` y
