@@ -1,0 +1,390 @@
+   0    118 instr  op_Equality
+   1      9 instr  op_Inequality
+   2     41 instr  GetMonoUsedSizeLong, GetTotalMemory
+   3     30 instr  get_Length
+   4    115 instr  Concat
+   5     57 instr  
+   6      4 instr  
+   7     56 instr  op_Addition, op_Multiply, op_Subtraction
+   8     80 instr  Invoke, ReferenceEquals, op_Equality
+   9     12 instr  
+  10     74 instr  get_forceMatrixRecalculationPerRender, op_Inequality, set_forceMatrixRecalculationPerRender
+  11     36 instr  get_Length
+  12    309 instr  
+  13     30 instr  get_Length
+  14     44 instr  GetString, TryParse
+  15     28 instr  get_Chars, get_Length
+  16     82 instr  
+  17     36 instr  get_Length
+  18     30 instr  get_Length
+  19     93 instr  Clamp, get_unscaledDeltaTime
+  20     30 instr  get_Length
+  21     45 instr  
+  22     44 instr  GetHeadTF, IsLocalPlayer, IsLocalTeammate, get_CurHP
+  23     78 instr  Invoke, op_Equality, op_Inequality
+  24    155 instr  Invoke, op_Equality
+  25     52 instr  op_Equality
+  26    154 instr  GetCustomAttributes, GetMethods, GetParameters, Invoke
+  27    529 instr  CurrentMatch, GetLocalPlayerOrObServer, GetValue, Invoke
+  28    151 instr  
+  29     73 instr  Dispose, Get, SendWebRequest, SetRequestHeader
+  30     66 instr  get_realtimeSinceStartup, get_whiteTexture, op_Equality
+  31     34 instr  get_Length
+  32      4 instr  
+  33     51 instr  IsNullOrEmpty, Open
+  34     16 instr  
+  35    186 instr  Sqrt
+  36    110 instr  GetValue, Invoke, op_Inequality
+  37     12 instr  
+  38     60 instr  get_normal, op_Equality, set_alignment, set_fontSize
+  39     98 instr  .ctor, DrawTexture, get_identity, get_width
+  40    384 instr  Lerp
+  41     14 instr  get_main, op_Equality, op_Inequality
+  42     10 instr  GetModel, get_instance
+  43     85 instr  Clamp, get_current, get_height, get_mousePosition
+  44     36 instr  get_Length
+  45    946 instr  IsNullOrEmpty, Parse, SetString, ToLowerInvariant
+  46    182 instr  Concat, ToString, get_realtimeSinceStartup
+  47    276 instr  Combine, CurrentMatch, GetLocalPlayerOrObServer, IsLocalPlayer
+  48    134 instr  Invoke, get_gameObject, op_Equality, op_Inequality
+  49    275 instr  
+  50     22 instr  
+  51     51 instr  Invoke, op_Equality
+  52     36 instr  get_Length
+  53  30929 instr  
+  54    185 instr  Clamp, Concat, ToString, ToUpper
+  55     10 instr  GetModel, get_instance
+  56    100 instr  get_localPosition, get_localRotation, get_parent, op_Equality
+  57    606 instr  IsNullOrEmpty, SetString, op_Equality
+  58    112 instr  DrawTexture, get_color, op_Equality, set_color
+  59     21 instr  Label, SetDefaultFont, get_font, get_skin
+  60    131 instr  Invoke, Max
+  61    440 instr  CurrentMatch, GetLocalPlayerOrObServer, GetValue, Invoke
+  62      4 instr  
+  63     25 instr  
+  64    653 instr  GetValue, Invoke, get_Count, get_Item
+  65    278 instr  GetField, GetType, GetValue, SetValue
+  66     36 instr  get_Length
+  67   1680 instr  
+  68    288 instr  AddComponent, Clamp, DontDestroyOnLoad, Find
+  69     71 instr  Contains, get_current
+  70     10 instr  
+  71    100 instr  FromBase64String
+  72     56 instr  WorldToScreenPoint, get_height, op_Addition
+  73     82 instr  get_BoneRootTransform, get_frameCount, get_gameObject, op_Equality
+  74     77 instr  ReferenceEquals, op_Equality
+  75      9 instr  op_Equality
+  76    478 instr  CurrentMatch, GetLocalPlayerOrObServer, IsLocalPlayer, LookRotation
+  77    189 instr  Clamp, Concat, Contains, SetString
+  78     43 instr  
+  79     41 instr  
+  80     52 instr  op_Equality
+  81    238 instr  Invoke, SetValue, op_Equality, op_Inequality
+  82     14 instr  
+  83    201 instr  GetMethod, GetType, get_Assembly, get_realtimeSinceStartup
+  84      6 instr  
+  85     47 instr  ComputeHash, Create, GetBytes, Replace
+  86     34 instr  get_Length
+  87    161 instr  DrawTexture, get_color, get_identity, get_whiteTexture
+  88     49 instr  
+  89     27 instr  
+  90    236 instr  GetField, GetMethod, GetParameters, GetType
+  91     10 instr  GetModel, get_instance
+  92     63 instr  
+  93     42 instr  
+  94     34 instr  Destroy, get_realtimeSinceStartup, op_Inequality
+  95     15 instr  Label
+  96     58 instr  GetValue, Invoke, op_Equality
+  97     36 instr  get_Length
+  98    162 instr  Clamp, Combine, CurrentMatch, GetLocalPlayerOrObServer
+  99    549 instr  
+ 100     12 instr  get_current
+ 101    707 instr  Clamp, CurrentMatch, GetWeaponOnHand, IsFiring
+ 102     19 instr  set_color
+ 103    238 instr  CurrentMatch, GetLocalPlayerOrObServer, IsLocalPlayer, ReferenceEquals
+ 104    123 instr  
+ 105    349 instr  GetHeadTF, get_frameCount, get_localPosition, get_localRotation
+ 106     54 instr  IsFiring, get_IsSighting
+ 107     34 instr  get_Length
+ 108    613 instr  Clamp, get_fieldOfView, get_height, get_position
+ 109    247 instr  GetField, GetMethod, get_FieldType, get_FullName
+ 110     64 instr  Clamp, Concat, ToString
+ 111     48 instr  
+ 112     45 instr  
+ 113     59 instr  
+ 114    333 instr  Destroy, Find, MarkDynamic, SetInt
+ 115     36 instr  get_Length
+ 116     24 instr  
+ 117     36 instr  get_Length
+ 118     32 instr  DeleteKey
+ 119     15 instr  
+ 120    158 instr  Concat, ToString
+ 121    177 instr  Clear, DrawMeshNow, LoadPixelMatrix, PopMatrix
+ 122    590 instr  .ctor, Atan2, DrawTexture, Euler
+ 123     31 instr  Remove
+ 124     86 instr  Concat, GetString, ToInt32, get_Length
+ 125     30 instr  get_Length
+ 126    236 instr  Clear, Distance, IsChildOf, Normalize
+ 127    168 instr  Sqrt
+ 128    108 instr  Invoke, op_Inequality
+ 129     30 instr  get_Length
+ 130   1680 instr  
+ 131     26 instr  Destroy, get_realtimeSinceStartup, op_Inequality
+ 132     58 instr  
+ 133     36 instr  get_realtimeSinceStartup
+ 134    142 instr  Clamp
+ 135    156 instr  
+ 136    125 instr  Concat, Substring, get_Chars, get_Length
+ 137     10 instr  
+ 138     36 instr  get_Length
+ 139     33 instr  SetString, ToString
+ 140     30 instr  get_Length
+ 141    115 instr  
+ 142     46 instr  
+ 143     53 instr  
+ 144    196 instr  GetMethod, GetType, Invoke, ToInt32
+ 145    363 instr  Concat, EndsWith, StartsWith, Substring
+ 146     80 instr  
+ 147    261 instr  Contains, IsNullOrEmpty, ToLowerInvariant
+ 148     73 instr  Destroy, FromBase64String, LoadImage, op_Inequality
+ 149     11 instr  get_realtimeSinceStartup
+ 150   1682 instr  
+ 151    512 instr  SetString
+ 152      5 instr  
+ 153     15 instr  ReferenceEquals, get_IsNull, get_Tag
+ 154     10 instr  
+ 155    190 instr  Clamp, Concat, Contains, ToString
+ 156     15 instr  Abs, Max
+ 157    158 instr  Concat, Dispose, GetBytes, IsNullOrEmpty
+ 158    692 instr  ReferenceEquals, get_parent, get_position, op_Addition
+ 159   3602 instr  set_Item
+ 160     61 instr  
+ 161      4 instr  
+ 162   1056 instr  GetField, GetMethod, GetType, get_Assembly
+ 163      7 instr  
+ 164     30 instr  get_Length
+ 165     21 instr  get_realtimeSinceStartup
+ 166      8 instr  IsInStealth
+ 167     34 instr  
+ 168    312 instr  GetField, GetMethod, GetType, get_FieldType
+ 169     79 instr  op_Inequality
+ 170     36 instr  get_Length
+ 171     29 instr  
+ 172    111 instr  Dispose, IsNullOrEmpty, get_downloadHandler, get_error
+ 173     65 instr  GetValue, GetWeaponOnHand, SetValue, op_Equality
+ 174     34 instr  get_Length
+ 175    128 instr  GetMethod, Invoke, ToInt32, get_realtimeSinceStartup
+ 176     17 instr  
+ 177    130 instr  
+ 178     67 instr  
+ 179    120 instr  GetMethod, get_realtimeSinceStartup, op_Inequality
+ 180    358 instr  Clamp, GetString, TryParse, op_Equality
+ 181    109 instr  Clamp, Contains, get_current
+ 182     34 instr  get_Length
+ 183     73 instr  get_localPosition, get_localRotation, get_parent, op_Equality
+ 184     59 instr  get_Chars, get_Length
+ 185    126 instr  Clamp
+ 186     79 instr  Lerp
+ 187     10 instr  GetModel, get_instance
+ 188     21 instr  
+ 189     54 instr  
+ 190    121 instr  GetValue, Invoke, SetValue
+ 191     12 instr  
+ 192     60 instr  DrawTexture, op_Equality
+ 193     67 instr  Concat, IsNullOrEmpty, get_Length, get_deviceUniqueIdentifier
+ 194     49 instr  
+ 195     24 instr  
+ 196    117 instr  Abs, Clamp, Contains, get_current
+ 197    141 instr  .ctor, SetString
+ 198    324 instr  Clamp, SetDefaultFont, Sin, get_CurrentThread
+ 199     32 instr  
+ 200      4 instr  
+ 201    275 instr  Clamp
+ 202     30 instr  get_Length
+ 203    397 instr  GetChestPos, GetMethod, Invoke, IsChildOf
+ 204    196 instr  Clear, DrawMeshNow, LoadPixelMatrix, PopMatrix
+ 205     63 instr  GetHeadTF, get_ArmBoneLeft, get_ArmBoneRight, get_FootBoneLeft
+ 206     37 instr  Label, get_normal, set_alignment, set_fontSize
+ 207     84 instr  GetGetMethod, GetProperty, GetType, Invoke
+ 208    458 instr  GetChild, GetComponentsInChildren, GetHeadTF, IsChildOf
+ 209    321 instr  GetAssemblies, GetMethod, GetProperty, GetTypes
+ 210   1682 instr  
+ 211      6 instr  
+ 212    292 instr  Ceiling, Clamp, IsNullOrEmpty, Label
+ 213     67 instr  
+ 214     90 instr  DrawTexture, get_color, get_whiteTexture, op_Equality
+ 215   1680 instr  
+ 216    425 instr  CurrentMatch, Distance, GetHeadTF, GetLocalPlayerOrObServer
+ 217     36 instr  get_Length
+ 218     26 instr  get_normal, set_alignment, set_fontSize, set_textColor
+ 219    805 instr  CreateDynamicFontFromOSFont
+ 220     16 instr  Concat
+ 221     16 instr  Concat
+ 222     32 instr  
+ 223     17 instr  
+ 224    879 instr  ComputeHash, Create
+ 225     54 instr  
+ 226     68 instr  
+ 227     38 instr  
+ 228     16 instr  
+ 229     37 instr  Label, get_normal, set_alignment, set_fontSize
+ 230     19 instr  
+ 231    312 instr  CurrentMatch, ReferenceEquals, get_height, get_main
+ 232    273 instr  Destroy, Find, MarkDynamic, SetInt
+ 233    289 instr  
+ 234     61 instr  
+ 235    125 instr  op_Inequality
+ 236     55 instr  ReferenceEquals
+ 237     14 instr  get_realtimeSinceStartup
+ 238    256 instr  Clamp, Concat, Contains, ToString
+ 239     30 instr  get_Length
+ 240    212 instr  op_Inequality
+ 241     80 instr  Invoke, ReferenceEquals, op_Equality
+ 242     14 instr  Label
+ 243     32 instr  get_realtimeSinceStartup
+ 244     18 instr  Concat
+ 245     95 instr  
+ 246     51 instr  
+ 247     31 instr  get_height, get_width, get_x, get_y
+ 248     60 instr  Equals, Substring, get_Length
+ 249    492 instr  
+ 250     25 instr  
+ 251    148 instr  AddComponent, Destroy, Dispose, DontDestroyOnLoad
+ 252    294 instr  Clear, Distance, GetHeadTF, IsChildOf
+ 253     30 instr  get_Length
+ 254    107 instr  
+ 255    602 instr  Clamp, Concat, Dispose, GetBytes
+ 256     60 instr  get_height, get_width
+ 257     55 instr  Concat, GetAudioClip, SendWebRequest, StartsWith
+ 258     48 instr  Destroy, Dispose, Stop, op_Inequality
+ 259     30 instr  op_Equality
+ 260    612 instr  CurrentMatch, GetHeadTF, GetLocalPlayerOrObServer, ICECFHAFBJC
+ 261    356 instr  Sin, get_fieldOfView, get_height, get_position
+ 262    133 instr  
+ 263     12 instr  Concat
+ 264     34 instr  get_Length
+ 265     13 instr  Destroy, op_Inequality
+ 266    100 instr  IsChildOf, get_LegBoneLeft, get_LegBoneRight, get_parent
+ 267     61 instr  get_frameCount, op_Equality
+ 268     23 instr  Clear
+ 269     59 instr  Concat, IsNullOrEmpty
+ 270    101 instr  
+ 271     36 instr  get_Length
+ 272     51 instr  ToUpperInvariant, Trim
+ 273   1021 instr  
+ 274     51 instr  
+ 275     16 instr  
+ 276     34 instr  get_Length
+ 277     42 instr  
+ 278     30 instr  get_Length
+ 279    161 instr  ComputeHash, Create
+ 280      3 instr  
+ 281   1678 instr  
+ 282     33 instr  Remove
+ 283      4 instr  
+ 284     59 instr  Invoke, op_Equality, op_Inequality
+ 285    148 instr  
+ 286      6 instr  
+ 287     22 instr  
+ 288     27 instr  
+ 289    131 instr  get_MaxHP, get_NickName
+ 290    187 instr  GetValue, Invoke, ReferenceEquals, SetValue
+ 291     30 instr  get_Length
+ 292    104 instr  Concat
+ 293     15 instr  
+ 294     59 instr  Invoke
+ 295     53 instr  ReferenceEquals, get_color
+ 296     60 instr  
+ 297      8 instr  
+ 298    515 instr  CurrentMatch, GetHeadTF, IsLocalPlayer, IsLocalTeammate
+ 299     18 instr  
+ 300     60 instr  Clamp, Concat, ToString
+ 301     21 instr  op_Inequality, set_localRotation
+ 302    110 instr  get_normal, set_alignment, set_fontSize, set_textColor
+ 303      6 instr  Clamp
+ 304    100 instr  get_identity
+ 305     16 instr  
+ 306    159 instr  Contains
+ 307     75 instr  
+ 308     16 instr  
+ 309   1682 instr  
+ 310     45 instr  get_frameCount, get_realtimeSinceStartup
+ 311     55 instr  
+ 312     68 instr  
+ 313     38 instr  Lerp
+ 314     50 instr  GetValue, get_gameObject, op_Equality, op_Inequality
+ 315     15 instr  
+ 316    105 instr  op_Inequality
+ 317      9 instr  
+ 318     14 instr  
+ 319     66 instr  Clamp, Sin
+ 320    143 instr  op_Inequality
+ 321    101 instr  DeleteKey, GetString, IsNullOrEmpty
+ 322   1279 instr  Clamp, Lerp
+ 323    122 instr  DrawTexture, Label, get_color, op_Inequality
+ 324    111 instr  Lerp
+ 325     53 instr  
+ 326     33 instr  get_status, get_text
+ 327      6 instr  Invoke
+ 328     54 instr  
+ 329    130 instr  ReferenceEquals, op_Inequality
+ 330     33 instr  get_Length
+ 331   1674 instr  
+ 332     22 instr  
+ 333    167 instr  GetValue, Invoke, op_Equality
+ 334   1051 instr  
+ 335     68 instr  Clamp, get_frameCount
+ 336     20 instr  
+ 337    474 instr  Distance, GetHeadTF, GetLocalPlayerOrObServer, ICECFHAFBJC
+ 338     34 instr  get_Length
+ 339    117 instr  Clamp, Contains, get_current, get_height
+ 340      3 instr  
+ 341     14 instr  
+ 342    249 instr  get_position, op_Addition, op_Equality, op_Inequality
+ 343     25 instr  DrawTexture, op_Equality
+ 344      2 instr  
+ 345    104 instr  Invoke, op_Equality, op_Inequality
+ 346     48 instr  Label, get_identity
+ 347     36 instr  get_Length
+ 348    198 instr  FromBase64String, GetString, get_Length, get_UTF8
+ 349     41 instr  set_Item
+ 350     94 instr  Collect, CurrentMatch, get_realtimeSinceStartup
+ 351     26 instr  
+ 352     11 instr  
+ 353      2 instr  
+ 354    122 instr  GetMethod, GetType, Invoke, OpenURL
+ 355     36 instr  get_Length
+ 356     36 instr  ReferenceEquals, get_frameCount
+ 357     30 instr  get_Length
+ 358     99 instr  GetValue, Invoke, op_Equality, op_Inequality
+ 359     73 instr  
+ 360     34 instr  
+ 361    162 instr  Clamp
+ 362     90 instr  
+ 363      8 instr  
+ 364   1412 instr  Clamp, IsNullOrEmpty, Lerp
+ 365    242 instr  Clamp, CurrentMatch, GetWeaponOnHand, IsFiring
+ 366     16 instr  Concat
+ 367     15 instr  
+ 368     20 instr  
+ 369     36 instr  
+ 370     10 instr  get_CurrentThread, get_ManagedThreadId
+ 371     54 instr  
+ 372    116 instr  Concat, ToString
+ 373     87 instr  IsNullOrEmpty, Replace, Trim
+ 374    130 instr  Euler, get_BoneRootTransform, get_CurHP, get_IsDieing
+ 375    656 instr  CurrentMatch, Distance, GetValue, GetWeaponOnHand
+ 376     95 instr  get_forceMatrixRecalculationPerRender, get_updateWhenOffscreen, op_Inequality, set_forceMatrixRecalculationPerRender
+ 377     34 instr  get_Length
+ 378    808 instr  GetField, GetMethod, GetType, GetValue
+ 379     37 instr  Label, get_normal, set_alignment, set_fontSize
+ 380     30 instr  get_Length
+ 381     34 instr  get_Length
+ 382    366 instr  GetChild, GetComponentsInChildren, IsChildOf, get_ArmBoneLeft
+ 383     79 instr  get_localPosition, get_localRotation, get_parent, get_realtimeSinceStartup
+ 384     66 instr  
+ 385      7 instr  
+ 386   1348 instr  Clamp, Sin, Sqrt
+ 387    148 instr  CurrentMatch, GetLocalPlayerOrObServer, GetWeaponOnHand, Invoke
+ 388     95 instr  
+ 389      4 instr  

@@ -1,0 +1,1102 @@
+=== metodo 255
+metodo 255: 602 instrucciones
+   0  code#57         1114117  
+   1  Ldsfld              251  IFix.ILFixInterfaceBridge slot 251
+   2  Ldfld               370  campo hdGZz80FX8
+   3  Stloc                 0  
+   4  Ldloc                 0  
+   5  Brfalse             395  
+   6  Ldloc                 0  
+   7  CallExtern        65596  UnityEngine.Networking.UnityWebRequest::get_isDone(args=0)
+   8  code#114             26  
+   9  CallExtern           71  UnityEngine.Time::get_realtimeSinceStartup(args=0)
+  10  Ldfld                82  campo mQ4ZxH2K
+  11  code#96               0  
+  12  Ldc_R4       1092616192  f32=10
+  13  code#78              10  
+  14  Ldloc                 0  
+  15  CallExtern        65660  UnityEngine.Networking.UnityWebRequest::Dispose(args=0)
+  16  code#42               5  
+  17  code#89               0  
+  18  code#160              0  
+  19  code#42               2  
+  20  code#89               0  
+  21  Ldthis                0  
+  22  Stfld               370  campo hdGZz80FX8
+  23  Ldfld               202  campo JDDGgDcu7TY
+  24  Ldfld               202  campo JDDGgDcu7TY
+  25  code#35               0  
+  26  code#34               0  
+  27  Ldc_I4        666251357  
+  28  code#141              5  
+  29  Ldfld               202  campo JDDGgDcu7TY
+  30  Ldc_I4        666251357  
+  31  code#147              0  
+  32  Stfld               202  campo JDDGgDcu7TY
+  33  Ret                   0  
+  34  Ldthis                0  
+  35  Stloc                 1  
+  36  Ldthis                0  
+  37  Stloc                 2  
+  38  Ldloc                 0  
+  39  CallExtern        65775  UnityEngine.Networking.UnityWebRequest::get_error(args=0)
+  40  Stloc                 2  
+  41  Ldloc                 0  
+  42  CallExtern        65750  UnityEngine.Networking.UnityWebRequest::get_downloadHandler(args=0)
+  43  Brfalse               5  
+  44  Ldloc                 0  
+  45  CallExtern        65750  UnityEngine.Networking.UnityWebRequest::get_downloadHandler(args=0)
+  46  CallExtern        65738  UnityEngine.Networking.DownloadHandler::get_text(args=0)
+  47  Stloc                 1  
+  48  code#42               5  
+  49  code#89               0  
+  50  code#160              0  
+  51  code#42               2  
+  52  code#89               0  
+  53  Ldloc                 0  
+  54  CallExtern        65660  UnityEngine.Networking.UnityWebRequest::Dispose(args=0)
+  55  code#42               5  
+  56  code#89               0  
+  57  code#160              0  
+  58  code#42               2  
+  59  code#89               0  
+  60  Ldthis                0  
+  61  Stfld               370  campo hdGZz80FX8
+  62  Ldloc                 2  
+  63  CallExtern        65585  System.String::IsNullOrEmpty(args=1)
+  64  Brfalse               4  
+  65  Ldloc                 1  
+  66  CallExtern        65585  System.String::IsNullOrEmpty(args=1)
+  67  Brfalse               2  
+  68  Ret                   0  
+  69  Ldloc                 1  
+  70  CallExtern        65779  SimpleJSON.JSONNode::Parse(args=1)
+  71  Stloc                 3  
+  72  Ldloc                 3  
+  73  Ldsfld            65689  System.Single slot 153
+  74  Brfalse               3  
+  75  code#42             324  
+  76  code#89               0  
+  77  Ldloc                 3  
+  78  Ldc_I4      -1111399505  
+  79  Ldfld               548  campo ePIjqzK7eXlFI
+  80  code#121              0  
+  81  Ldc_I4       1111401460  
+  82  code#147              0  
+  83  Ldc_I4      -1111399505  
+  84  Ldfld               548  campo ePIjqzK7eXlFI
+  85  code#121              0  
+  86  Ldc_I4       1111401460  
+  87  code#34               0  
+  88  Ldc_I4                1  
+  89  code#177              0  
+  90  code#174              0  
+  91  Ldsfld            65614  System.Single slot 78
+  92  CallExtern       131219  SimpleJSON.JSONNode::get_Item(args=1)
+  93  Stloc                 4  
+  94  Ldloc                 4  
+  95  Ldsfld            65689  System.Single slot 153
+  96  Brfalse               3  
+  97  code#42             302  
+  98  code#89               0  
+  99  Ldloc                 4  
+ 100  Ldc_I4       1219730470  
+ 101  Ldfld               548  campo ePIjqzK7eXlFI
+ 102  code#121              0  
+ 103  Ldc_I4      -1219728465  
+ 104  code#147              0  
+ 105  Ldc_I4       1219730470  
+ 106  Ldfld               548  campo ePIjqzK7eXlFI
+ 107  code#121              0  
+ 108  Ldc_I4      -1219728465  
+ 109  code#34               0  
+ 110  Ldc_I4                1  
+ 111  code#177              0  
+ 112  code#174              0  
+ 113  Ldsfld            65614  System.Single slot 78
+ 114  CallExtern       131219  SimpleJSON.JSONNode::get_Item(args=1)
+ 115  Stloc                 5  
+ 116  Ldloc                 5  
+ 117  Ldsfld            65689  System.Single slot 153
+ 118  Brfalse               3  
+ 119  code#42             280  
+ 120  code#89               0  
+ 121  Ldloc                 5  
+ 122  Ldc_I4       1000408290  
+ 123  Ldfld               548  campo ePIjqzK7eXlFI
+ 124  code#121              0  
+ 125  Ldc_I4      -1000406284  
+ 126  code#121              0  
+ 127  Ldc_I4       1000408290  
+ 128  Ldfld               548  campo ePIjqzK7eXlFI
+ 129  code#121              0  
+ 130  Ldc_I4      -1000406284  
+ 131  code#34               0  
+ 132  code#174              0  
+ 133  Ldsfld            65614  System.Single slot 78
+ 134  CallExtern       131219  SimpleJSON.JSONNode::get_Item(args=1)
+ 135  CallExtern        65807  SimpleJSON.JSONNode::get_AsInt(args=0)
+ 136  Stloc                 6  
+ 137  Ldc_I4      -1838197444  
+ 138  Ldfld               548  campo ePIjqzK7eXlFI
+ 139  code#121              0  
+ 140  Ldc_I4       1838199451  
+ 141  code#147              0  
+ 142  Ldc_I4      -1838197444  
+ 143  Ldfld               548  campo ePIjqzK7eXlFI
+ 144  code#121              0  
+ 145  Ldc_I4       1838199451  
+ 146  code#34               0  
+ 147  Ldc_I4                1  
+ 148  code#177              0  
+ 149  code#174              0  
+ 150  Ldsfld            65614  System.Single slot 78
+ 151  Stloc                 7  
+ 152  Ldloc                 5  
+ 153  Ldc_I4      -2029698843  
+ 154  Ldfld               548  campo ePIjqzK7eXlFI
+ 155  code#121              0  
+ 156  Ldc_I4      -1868241612  
+ 157  code#96               0  
+ 158  Ldc_I4       -161457047  
+ 159  code#147              0  
+ 160  Ldsfld            65614  System.Single slot 78
+ 161  CallExtern       131219  SimpleJSON.JSONNode::get_Item(args=1)
+ 162  Brfalse              35  
+ 163  Ldloc                 5  
+ 164  Ldc_I4       1565767702  
+ 165  Ldfld               548  campo ePIjqzK7eXlFI
+ 166  code#121              0  
+ 167  Ldc_I4      -1565765694  
+ 168  code#147              0  
+ 169  Ldc_I4       1565767702  
+ 170  Ldfld               548  campo ePIjqzK7eXlFI
+ 171  code#121              0  
+ 172  Ldc_I4      -1565765694  
+ 173  code#34               0  
+ 174  Ldc_I4                1  
+ 175  code#177              0  
+ 176  code#174              0  
+ 177  Ldsfld            65614  System.Single slot 78
+ 178  CallExtern       131219  SimpleJSON.JSONNode::get_Item(args=1)
+ 179  CallExtern        65680  SimpleJSON.JSONNode::get_Value(args=0)
+ 180  Brfalse              17  
+ 181  Ldloc                 5  
+ 182  Ldc_I4       -281107189  
+ 183  Ldfld               548  campo ePIjqzK7eXlFI
+ 184  code#121              0  
+ 185  Ldc_I4        281109197  
+ 186  code#121              0  
+ 187  Ldc_I4       -281107189  
+ 188  Ldfld               548  campo ePIjqzK7eXlFI
+ 189  code#121              0  
+ 190  Ldc_I4        281109197  
+ 191  code#34               0  
+ 192  code#174              0  
+ 193  Ldsfld            65614  System.Single slot 78
+ 194  CallExtern       131219  SimpleJSON.JSONNode::get_Item(args=1)
+ 195  CallExtern        65680  SimpleJSON.JSONNode::get_Value(args=0)
+ 196  Stloc                 7  
+ 197  code#42               5  
+ 198  code#89               0  
+ 199  code#160              0  
+ 200  code#42               2  
+ 201  code#89               0  
+ 202  Ldloc                 5  
+ 203  Ldc_I4       1290141056  
+ 204  Ldfld               548  campo ePIjqzK7eXlFI
+ 205  code#121              0  
+ 206  Ldc_I4       1324231953  
+ 207  code#96               0  
+ 208  Ldc_I4        -34089034  
+ 209  code#147              0  
+ 210  Ldsfld            65614  System.Single slot 78
+ 211  CallExtern       131219  SimpleJSON.JSONNode::get_Item(args=1)
+ 212  CallExtern        65807  SimpleJSON.JSONNode::get_AsInt(args=0)
+ 213  Stloc                 8  
+ 214  Ldloc                 6  
+ 215  Ldfld               338  campo W0CGq6qKpS
+ 216  code#46               3  
+ 217  code#42             182  
+ 218  code#89               0  
+ 219  Ldloc                 7  
+ 220  Ldc_I4      -1153480052  
+ 221  Ldfld               548  campo ePIjqzK7eXlFI
+ 222  code#121              0  
+ 223  Ldc_I4       1153482062  
+ 224  code#147              0  
+ 225  Ldc_I4      -1153480052  
+ 226  Ldfld               548  campo ePIjqzK7eXlFI
+ 227  code#121              0  
+ 228  Ldc_I4       1153482062  
+ 229  code#34               0  
+ 230  Ldc_I4                1  
+ 231  code#177              0  
+ 232  code#174              0  
+ 233  Ldsfld            65614  System.Single slot 78
+ 234  CallExtern       131114  System.String::op_Equality(args=2)
+ 235  Brfalse              18  
+ 236  Ldloc                 6  
+ 237  Stfld               338  campo W0CGq6qKpS
+ 238  Ldstr              1017  str#1017
+ 239  Stfld               221  campo K5QbfJwd4Q
+ 240  Ldsfld              258  IFix.ILFixInterfaceBridge slot 258
+ 241  Ldfld               202  campo JDDGgDcu7TY
+ 242  Ldfld               202  campo JDDGgDcu7TY
+ 243  code#35               0  
+ 244  code#34               0  
+ 245  Ldc_I4       1321230043  
+ 246  code#141              5  
+ 247  Ldfld               202  campo JDDGgDcu7TY
+ 248  Ldc_I4       1321230043  
+ 249  code#147              0  
+ 250  Stfld               202  campo JDDGgDcu7TY
+ 251  code#42             148  
+ 252  code#89               0  
+ 253  Ldloc                 7  
+ 254  Ldc_I4        922215826  
+ 255  Ldfld               548  campo ePIjqzK7eXlFI
+ 256  code#121              0  
+ 257  Ldc_I4       -922213815  
+ 258  code#147              0  
+ 259  Ldc_I4        922215826  
+ 260  Ldfld               548  campo ePIjqzK7eXlFI
+ 261  code#121              0  
+ 262  Ldc_I4       -922213815  
+ 263  code#34               0  
+ 264  Ldc_I4                1  
+ 265  code#177              0  
+ 266  code#174              0  
+ 267  Ldsfld            65614  System.Single slot 78
+ 268  CallExtern       131114  System.String::op_Equality(args=2)
+ 269  Brfalse              84  
+ 270  Ldthis                0  
+ 271  Stloc                 9  
+ 272  Ldloc                 5  
+ 273  Ldc_I4        535476786  
+ 274  Ldfld               548  campo ePIjqzK7eXlFI
+ 275  code#121              0  
+ 276  Ldc_I4       -535474774  
+ 277  code#121              0  
+ 278  Ldc_I4        535476786  
+ 279  Ldfld               548  campo ePIjqzK7eXlFI
+ 280  code#121              0  
+ 281  Ldc_I4       -535474774  
+ 282  code#34               0  
+ 283  code#174              0  
+ 284  Ldsfld            65614  System.Single slot 78
+ 285  CallExtern       131219  SimpleJSON.JSONNode::get_Item(args=1)
+ 286  CallExtern        65680  SimpleJSON.JSONNode::get_Value(args=0)
+ 287  Stloc                 9  
+ 288  code#42               5  
+ 289  code#89               0  
+ 290  code#160              0  
+ 291  code#42               2  
+ 292  code#89               0  
+ 293  Ldloc                 9  
+ 294  CallExtern        65585  System.String::IsNullOrEmpty(args=1)
+ 295  Brfalse               3  
+ 296  code#42             103  
+ 297  code#89               0  
+ 298  Ldc_R4       1065353216  f32=1
+ 299  Stloc                10  
+ 300  Ldloc                 5  
+ 301  Ldc_I4      -1419511948  
+ 302  Ldfld               548  campo ePIjqzK7eXlFI
+ 303  code#121              0  
+ 304  Ldc_I4       -983045447  
+ 305  code#96               0  
+ 306  Ldc_I4       -436466842  
+ 307  code#147              0  
+ 308  Ldsfld            65614  System.Single slot 78
+ 309  CallExtern       131219  SimpleJSON.JSONNode::get_Item(args=1)
+ 310  CallExtern        65743  SimpleJSON.JSONNode::get_AsDouble(args=0)
+ 311  code#52               0  
+ 312  Stloc                10  
+ 313  code#42               5  
+ 314  code#89               0  
+ 315  code#160              0  
+ 316  code#42               2  
+ 317  code#89               0  
+ 318  Ldloc                10  
+ 319  Ldc_R4       1028443341  f32=0.05
+ 320  code#5                3  
+ 321  Ldc_R4       1028443341  f32=0.05
+ 322  Stloc                10  
+ 323  Ldloc                10  
+ 324  Ldc_R4       1065353216  f32=1
+ 325  code#78               3  
+ 326  Ldc_R4       1065353216  f32=1
+ 327  Stloc                10  
+ 328  Ldloc                 6  
+ 329  Stfld               338  campo W0CGq6qKpS
+ 330  Ldstr              1017  str#1017
+ 331  Stfld               221  campo K5QbfJwd4Q
+ 332  Ldloc                 9  
+ 333  Ldloc                 6  
+ 334  Ldloc                 8  
+ 335  code#52               0  
+ 336  Ldc_R4       1065353216  f32=1
+ 337  Ldc_R4       1142292480  f32=600
+ 338  CallExtern       196699  UnityEngine.Mathf::Clamp(args=3)
+ 339  Ldloc                10  
+ 340  Ldsfld           262401  System.Boolean slot 257
+ 341  Ldfld               202  campo JDDGgDcu7TY
+ 342  Ldfld               202  campo JDDGgDcu7TY
+ 343  code#35               0  
+ 344  code#34               0  
+ 345  Ldc_I4       1000700377  
+ 346  code#141              5  
+ 347  Ldfld               202  campo JDDGgDcu7TY
+ 348  Ldc_I4       1000700377  
+ 349  code#147              0  
+ 350  Stfld               202  campo JDDGgDcu7TY
+ 351  code#42              48  
+ 352  code#89               0  
+ 353  Ldloc                 5  
+ 354  Ldc_I4        869224750  
+ 355  Ldfld               548  campo ePIjqzK7eXlFI
+ 356  code#121              0  
+ 357  Ldc_I4         69756674  
+ 358  code#96               0  
+ 359  Ldc_I4        799469051  
+ 360  code#147              0  
+ 361  Ldsfld            65614  System.Single slot 78
+ 362  CallExtern       131219  SimpleJSON.JSONNode::get_Item(args=1)
+ 363  CallExtern        65680  SimpleJSON.JSONNode::get_Value(args=0)
+ 364  Stloc                11  
+ 365  Ldloc                11  
+ 366  CallExtern        65585  System.String::IsNullOrEmpty(args=1)
+ 367  Brfalse               3  
+ 368  code#42              31  
+ 369  code#89               0  
+ 370  Ldloc                 6  
+ 371  Stfld               338  campo W0CGq6qKpS
+ 372  Ldloc                11  
+ 373  Stfld               221  campo K5QbfJwd4Q
+ 374  CallExtern           71  UnityEngine.Time::get_realtimeSinceStartup(args=0)
+ 375  Stfld               358  campo bQKxHN0r
+ 376  Ldfld               358  campo bQKxHN0r
+ 377  Ldloc                 8  
+ 378  code#52               0  
+ 379  Ldc_R4       1077936128  f32=3
+ 380  Ldc_R4       1114636288  f32=60
+ 381  CallExtern       196699  UnityEngine.Mathf::Clamp(args=3)
+ 382  code#174              0  
+ 383  Stfld               204  campo Z51dnpv
+ 384  code#42               5  
+ 385  code#89               0  
+ 386  code#160              0  
+ 387  code#42               2  
+ 388  code#89               0  
+ 389  Ldfld               202  campo JDDGgDcu7TY
+ 390  Ldfld               202  campo JDDGgDcu7TY
+ 391  code#35               0  
+ 392  code#34               0  
+ 393  Ldc_I4       1217718347  
+ 394  code#141              5  
+ 395  Ldfld               202  campo JDDGgDcu7TY
+ 396  Ldc_I4       1217718347  
+ 397  code#147              0  
+ 398  Stfld               202  campo JDDGgDcu7TY
+ 399  Ret                   0  
+ 400  Ldfld                33  campo c0BH7SPX9lo0G
+ 401  Brfalse               4  
+ 402  Ldfld                30  campo vVCSznmkqVP
+ 403  CallExtern        65585  System.String::IsNullOrEmpty(args=1)
+ 404  Brfalse               2  
+ 405  Ret                   0  
+ 406  CallExtern           71  UnityEngine.Time::get_realtimeSinceStartup(args=0)
+ 407  Ldfld               503  campo jrHMcm3rRn
+ 408  code#5                2  
+ 409  Ret                   0  
+ 410  CallExtern           71  UnityEngine.Time::get_realtimeSinceStartup(args=0)
+ 411  Ldc_R4       1082130432  f32=4
+ 412  code#174              0  
+ 413  Stfld               503  campo jrHMcm3rRn
+ 414  Ldsfld              193  IFix.ILFixInterfaceBridge slot 193
+ 415  Stloc                12  
+ 416  Ldloc                12  
+ 417  CallExtern        65585  System.String::IsNullOrEmpty(args=1)
+ 418  Brfalse               3  
+ 419  code#42             -20  
+ 420  code#89               0  
+ 421  Ldc_I4                5  
+ 422  code#13              10  
+ 423  Stloc                16  
+ 424  Ldloc                16  
+ 425  Ldc_I4                0  
+ 426  Ldc_I4      -1586661895  
+ 427  Ldfld               548  campo ePIjqzK7eXlFI
+ 428  code#121              0  
+ 429  Ldc_I4       1586663847  
+ 430  code#121              0  
+ 431  Ldc_I4      -1586661895  
+ 432  Ldfld               548  campo ePIjqzK7eXlFI
+ 433  code#121              0  
+ 434  Ldc_I4       1586663847  
+ 435  code#34               0  
+ 436  code#174              0  
+ 437  Ldsfld            65614  System.Single slot 78
+ 438  code#8                0  
+ 439  Ldloc                16  
+ 440  Ldc_I4                1  
+ 441  Ldloc                12  
+ 442  Ldsfld            65909  System.Single slot 373
+ 443  code#8                0  
+ 444  Ldloc                16  
+ 445  Ldc_I4                2  
+ 446  Ldc_I4        835500343  
+ 447  Ldfld               548  campo ePIjqzK7eXlFI
+ 448  code#121              0  
+ 449  Ldc_I4        -16353356  
+ 450  code#96               0  
+ 451  Ldc_I4        851854941  
+ 452  code#147              0  
+ 453  Ldsfld            65614  System.Single slot 78
+ 454  code#8                0  
+ 455  Ldloc                16  
+ 456  Ldc_I4                3  
+ 457  Ldfld               338  campo W0CGq6qKpS
+ 458  code#133             18  
+ 459  code#8                0  
+ 460  Ldloc                16  
+ 461  Ldc_I4                4  
+ 462  Ldc_I4        -92868891  
+ 463  Ldfld               548  campo ePIjqzK7eXlFI
+ 464  code#121              0  
+ 465  Ldc_I4         92870906  
+ 466  code#147              0  
+ 467  Ldc_I4        -92868891  
+ 468  Ldfld               548  campo ePIjqzK7eXlFI
+ 469  code#121              0  
+ 470  Ldc_I4         92870906  
+ 471  code#34               0  
+ 472  Ldc_I4                1  
+ 473  code#177              0  
+ 474  code#174              0  
+ 475  Ldsfld            65614  System.Single slot 78
+ 476  code#8                0  
+ 477  Ldloc                16  
+ 478  CallExtern        65689  System.String::Concat(args=1)
+ 479  Stloc                13  
+ 480  CallExtern           68  System.Text.Encoding::get_UTF8(args=0)
+ 481  Ldloc                13  
+ 482  CallExtern       131224  System.Text.Encoding::GetBytes(args=1)
+ 483  Stloc                14  
+ 484  Ldsfld              221  IFix.ILFixInterfaceBridge slot 221
+ 485  Ldloc                14  
+ 486  CallExtern       131292  UnityEngine.Networking.UnityWebRequest::Put(args=2)
+ 487  Stloc                15  
+ 488  Ldloc                15  
+ 489  Ldc_I4       1086909729  
+ 490  Ldfld               548  campo ePIjqzK7eXlFI
+ 491  code#121              0  
+ 492  Ldc_I4        294278203  
+ 493  code#96               0  
+ 494  Ldc_I4        792633200  
+ 495  code#147              0  
+ 496  Ldsfld            65614  System.Single slot 78
+ 497  CallExtern       131185  UnityEngine.Networking.UnityWebRequest::set_method(args=1)
+ 498  Ldloc                15  
+ 499  Ldc_I4                8  
+ 500  CallExtern       131323  UnityEngine.Networking.UnityWebRequest::set_timeout(args=1)
+ 501  Ldloc                15  
+ 502  Ldc_I4        723620081  
+ 503  Ldfld               548  campo ePIjqzK7eXlFI
+ 504  code#121              0  
+ 505  Ldc_I4       -723618138  
+ 506  code#147              0  
+ 507  Ldc_I4        723620081  
+ 508  Ldfld               548  campo ePIjqzK7eXlFI
+ 509  code#121              0  
+ 510  Ldc_I4       -723618138  
+ 511  code#34               0  
+ 512  Ldc_I4                1  
+ 513  code#177              0  
+ 514  code#174              0  
+ 515  Ldsfld            65614  System.Single slot 78
+ 516  Ldc_I4        644376622  
+ 517  Ldfld               548  campo ePIjqzK7eXlFI
+ 518  code#121              0  
+ 519  Ldc_I4       -644374678  
+ 520  code#147              0  
+ 521  Ldc_I4        644376622  
+ 522  Ldfld               548  campo ePIjqzK7eXlFI
+ 523  code#121              0  
+ 524  Ldc_I4       -644374678  
+ 525  code#34               0  
+ 526  Ldc_I4                1  
+ 527  code#177              0  
+ 528  code#174              0  
+ 529  Ldsfld            65614  System.Single slot 78
+ 530  CallExtern       196805  UnityEngine.Networking.UnityWebRequest::SetRequestHeader(args=2)
+ 531  Ldloc                15  
+ 532  Ldc_I4         59044879  
+ 533  Ldfld               548  campo ePIjqzK7eXlFI
+ 534  code#121              0  
+ 535  Ldc_I4        -59042934  
+ 536  code#147              0  
+ 537  Ldc_I4         59044879  
+ 538  Ldfld               548  campo ePIjqzK7eXlFI
+ 539  code#121              0  
+ 540  Ldc_I4        -59042934  
+ 541  code#34               0  
+ 542  Ldc_I4                1  
+ 543  code#177              0  
+ 544  code#174              0  
+ 545  Ldsfld            65614  System.Single slot 78
+ 546  Ldc_I4       1720321705  
+ 547  Ldfld               548  campo ePIjqzK7eXlFI
+ 548  code#121              0  
+ 549  Ldc_I4      -1720319759  
+ 550  code#121              0  
+ 551  Ldc_I4       1720321705  
+ 552  Ldfld               548  campo ePIjqzK7eXlFI
+ 553  code#121              0  
+ 554  Ldc_I4      -1720319759  
+ 555  code#34               0  
+ 556  code#174              0  
+ 557  Ldsfld            65614  System.Single slot 78
+ 558  CallExtern       196805  UnityEngine.Networking.UnityWebRequest::SetRequestHeader(args=2)
+ 559  Ldloc                15  
+ 560  Ldc_I4        243006038  
+ 561  Ldfld               548  campo ePIjqzK7eXlFI
+ 562  code#121              0  
+ 563  Ldc_I4       -243004091  
+ 564  code#121              0  
+ 565  Ldc_I4        243006038  
+ 566  Ldfld               548  campo ePIjqzK7eXlFI
+ 567  code#121              0  
+ 568  Ldc_I4       -243004091  
+ 569  code#34               0  
+ 570  code#174              0  
+ 571  Ldsfld            65614  System.Single slot 78
+ 572  Ldc_I4        405504874  
+ 573  Ldfld               548  campo ePIjqzK7eXlFI
+ 574  code#121              0  
+ 575  Ldc_I4       -405502926  
+ 576  code#121              0  
+ 577  Ldc_I4        405504874  
+ 578  Ldfld               548  campo ePIjqzK7eXlFI
+ 579  code#121              0  
+ 580  Ldc_I4       -405502926  
+ 581  code#34               0  
+ 582  code#174              0  
+ 583  Ldsfld            65614  System.Single slot 78
+ 584  Ldfld                30  campo vVCSznmkqVP
+ 585  CallExtern       131268  System.String::Concat(args=2)
+ 586  CallExtern       196805  UnityEngine.Networking.UnityWebRequest::SetRequestHeader(args=2)
+ 587  Ldloc                15  
+ 588  CallExtern        65794  UnityEngine.Networking.UnityWebRequest::SendWebRequest(args=0)
+ 589  code#160              0  
+ 590  Ldloc                15  
+ 591  Stfld               370  campo hdGZz80FX8
+ 592  CallExtern           71  UnityEngine.Time::get_realtimeSinceStartup(args=0)
+ 593  Stfld                82  campo mQ4ZxH2K
+ 594  code#42               7  
+ 595  code#89               0  
+ 596  code#160              0  
+ 597  Ldthis                0  
+ 598  Stfld               370  campo hdGZz80FX8
+ 599  code#42               2  
+ 600  code#89               0  
+ 601  Ret                   0  
+=== metodo 157
+metodo 157: 158 instrucciones
+   0  code#57          131077  
+   1  Ldfld               134  campo B6ZkpFTdfHb
+   2  Brfalse              10  
+   3  Ldfld               134  campo B6ZkpFTdfHb
+   4  CallExtern        65660  UnityEngine.Networking.UnityWebRequest::Dispose(args=0)
+   5  code#42               5  
+   6  code#89               0  
+   7  code#160              0  
+   8  code#42               2  
+   9  code#89               0  
+  10  Ldthis                0  
+  11  Stfld               134  campo B6ZkpFTdfHb
+  12  CallExtern           68  System.Text.Encoding::get_UTF8(args=0)
+  13  Ldarg                 1  
+  14  CallExtern       131224  System.Text.Encoding::GetBytes(args=1)
+  15  Stloc                 0  
+  16  Ldarg                 0  
+  17  Ldloc                 0  
+  18  CallExtern       131292  UnityEngine.Networking.UnityWebRequest::Put(args=2)
+  19  Stloc                 1  
+  20  Ldloc                 1  
+  21  Ldc_I4       1833382714  
+  22  Ldfld               548  campo ePIjqzK7eXlFI
+  23  code#121              0  
+  24  Ldc_I4      -1833380772  
+  25  code#121              0  
+  26  Ldc_I4       1833382714  
+  27  Ldfld               548  campo ePIjqzK7eXlFI
+  28  code#121              0  
+  29  Ldc_I4      -1833380772  
+  30  code#34               0  
+  31  code#174              0  
+  32  Ldsfld            65614  System.Single slot 78
+  33  CallExtern       131185  UnityEngine.Networking.UnityWebRequest::set_method(args=1)
+  34  Ldloc                 1  
+  35  Ldc_I4               15  
+  36  CallExtern       131323  UnityEngine.Networking.UnityWebRequest::set_timeout(args=1)
+  37  Ldloc                 1  
+  38  Ldc_I4        281031233  
+  39  Ldfld               548  campo ePIjqzK7eXlFI
+  40  code#121              0  
+  41  Ldc_I4       -281029290  
+  42  code#147              0  
+  43  Ldc_I4        281031233  
+  44  Ldfld               548  campo ePIjqzK7eXlFI
+  45  code#121              0  
+  46  Ldc_I4       -281029290  
+  47  code#34               0  
+  48  Ldc_I4                1  
+  49  code#177              0  
+  50  code#174              0  
+  51  Ldsfld            65614  System.Single slot 78
+  52  Ldc_I4        967216599  
+  53  Ldfld               548  campo ePIjqzK7eXlFI
+  54  code#121              0  
+  55  Ldc_I4       -967214655  
+  56  code#147              0  
+  57  Ldc_I4        967216599  
+  58  Ldfld               548  campo ePIjqzK7eXlFI
+  59  code#121              0  
+  60  Ldc_I4       -967214655  
+  61  code#34               0  
+  62  Ldc_I4                1  
+  63  code#177              0  
+  64  code#174              0  
+  65  Ldsfld            65614  System.Single slot 78
+  66  CallExtern       196805  UnityEngine.Networking.UnityWebRequest::SetRequestHeader(args=2)
+  67  Ldloc                 1  
+  68  Ldc_I4       1844392846  
+  69  Ldfld               548  campo ePIjqzK7eXlFI
+  70  code#121              0  
+  71  Ldc_I4      -1844390901  
+  72  code#147              0  
+  73  Ldc_I4       1844392846  
+  74  Ldfld               548  campo ePIjqzK7eXlFI
+  75  code#121              0  
+  76  Ldc_I4      -1844390901  
+  77  code#34               0  
+  78  Ldc_I4                1  
+  79  code#177              0  
+  80  code#174              0  
+  81  Ldsfld            65614  System.Single slot 78
+  82  Ldc_I4       2081495130  
+  83  Ldfld               548  campo ePIjqzK7eXlFI
+  84  code#121              0  
+  85  Ldc_I4      -2081493184  
+  86  code#121              0  
+  87  Ldc_I4       2081495130  
+  88  Ldfld               548  campo ePIjqzK7eXlFI
+  89  code#121              0  
+  90  Ldc_I4      -2081493184  
+  91  code#34               0  
+  92  code#174              0  
+  93  Ldsfld            65614  System.Single slot 78
+  94  CallExtern       196805  UnityEngine.Networking.UnityWebRequest::SetRequestHeader(args=2)
+  95  Ldarg                 2  
+  96  CallExtern        65585  System.String::IsNullOrEmpty(args=1)
+  97  code#114             27  
+  98  Ldloc                 1  
+  99  Ldc_I4       1594298574  
+ 100  Ldfld               548  campo ePIjqzK7eXlFI
+ 101  code#121              0  
+ 102  Ldc_I4      -1171812807  
+ 103  code#96               0  
+ 104  Ldc_I4      -1528855282  
+ 105  code#147              0  
+ 106  Ldsfld            65614  System.Single slot 78
+ 107  Ldc_I4       -873284990  
+ 108  Ldfld               548  campo ePIjqzK7eXlFI
+ 109  code#121              0  
+ 110  Ldc_I4        873286938  
+ 111  code#147              0  
+ 112  Ldc_I4       -873284990  
+ 113  Ldfld               548  campo ePIjqzK7eXlFI
+ 114  code#121              0  
+ 115  Ldc_I4        873286938  
+ 116  code#34               0  
+ 117  Ldc_I4                1  
+ 118  code#177              0  
+ 119  code#174              0  
+ 120  Ldsfld            65614  System.Single slot 78
+ 121  Ldarg                 2  
+ 122  CallExtern       131268  System.String::Concat(args=2)
+ 123  CallExtern       196805  UnityEngine.Networking.UnityWebRequest::SetRequestHeader(args=2)
+ 124  Ldloc                 1  
+ 125  CallExtern        65794  UnityEngine.Networking.UnityWebRequest::SendWebRequest(args=0)
+ 126  code#160              0  
+ 127  Ldloc                 1  
+ 128  Stfld               134  campo B6ZkpFTdfHb
+ 129  Ldarg                 3  
+ 130  Stfld               675  campo fnfXGGn4
+ 131  CallExtern           71  UnityEngine.Time::get_realtimeSinceStartup(args=0)
+ 132  Stfld               198  campo KCz2qNw
+ 133  code#42              24  
+ 134  code#89               0  
+ 135  code#160              0  
+ 136  Ldthis                0  
+ 137  Stfld               134  campo B6ZkpFTdfHb
+ 138  Ldc_I4                0  
+ 139  Stfld               675  campo fnfXGGn4
+ 140  Ldc_I4        608808511  
+ 141  Ldfld               548  campo ePIjqzK7eXlFI
+ 142  code#121              0  
+ 143  Ldc_I4       -608807674  
+ 144  code#147              0  
+ 145  Ldc_I4        608808511  
+ 146  Ldfld               548  campo ePIjqzK7eXlFI
+ 147  code#121              0  
+ 148  Ldc_I4       -608807674  
+ 149  code#34               0  
+ 150  Ldc_I4                1  
+ 151  code#177              0  
+ 152  code#174              0  
+ 153  Ldsfld            65614  System.Single slot 78
+ 154  Ldsfld            65773  System.Single slot 237
+ 155  code#42               2  
+ 156  code#89               0  
+ 157  Ret                   0  
+=== metodo 29
+metodo 29: 73 instrucciones
+   0  code#57           65541  
+   1  Ldfld               126  campo zKS8K9S
+   2  Brfalse              10  
+   3  Ldfld               126  campo zKS8K9S
+   4  CallExtern        65660  UnityEngine.Networking.UnityWebRequest::Dispose(args=0)
+   5  code#42               5  
+   6  code#89               0  
+   7  code#160              0  
+   8  code#42               2  
+   9  code#89               0  
+  10  Ldthis                0  
+  11  Stfld               126  campo zKS8K9S
+  12  Ldsfld              366  IFix.ILFixInterfaceBridge slot 366
+  13  CallExtern        65668  UnityEngine.Networking.UnityWebRequest::Get(args=1)
+  14  Stloc                 0  
+  15  Ldloc                 0  
+  16  Ldc_I4       -101693291  
+  17  Ldfld               548  campo ePIjqzK7eXlFI
+  18  code#121              0  
+  19  Ldc_I4      -1890882302  
+  20  code#96               0  
+  21  Ldc_I4       1789189158  
+  22  code#147              0  
+  23  Ldsfld            65614  System.Single slot 78
+  24  CallExtern       131185  UnityEngine.Networking.UnityWebRequest::set_method(args=1)
+  25  Ldloc                 0  
+  26  Ldc_I4                4  
+  27  CallExtern       131323  UnityEngine.Networking.UnityWebRequest::set_timeout(args=1)
+  28  Ldloc                 0  
+  29  Ldc_I4       -404592118  
+  30  Ldfld               548  campo ePIjqzK7eXlFI
+  31  code#121              0  
+  32  Ldc_I4        404594063  
+  33  code#147              0  
+  34  Ldc_I4       -404592118  
+  35  Ldfld               548  campo ePIjqzK7eXlFI
+  36  code#121              0  
+  37  Ldc_I4        404594063  
+  38  code#34               0  
+  39  Ldc_I4                1  
+  40  code#177              0  
+  41  code#174              0  
+  42  Ldsfld            65614  System.Single slot 78
+  43  Ldc_I4       1365719958  
+  44  Ldfld               548  campo ePIjqzK7eXlFI
+  45  code#121              0  
+  46  Ldc_I4      -1365718012  
+  47  code#147              0  
+  48  Ldc_I4       1365719958  
+  49  Ldfld               548  campo ePIjqzK7eXlFI
+  50  code#121              0  
+  51  Ldc_I4      -1365718012  
+  52  code#34               0  
+  53  Ldc_I4                1  
+  54  code#177              0  
+  55  code#174              0  
+  56  Ldsfld            65614  System.Single slot 78
+  57  CallExtern       196805  UnityEngine.Networking.UnityWebRequest::SetRequestHeader(args=2)
+  58  Ldloc                 0  
+  59  CallExtern        65794  UnityEngine.Networking.UnityWebRequest::SendWebRequest(args=0)
+  60  code#160              0  
+  61  Ldloc                 0  
+  62  Stfld               126  campo zKS8K9S
+  63  CallExtern           71  UnityEngine.Time::get_realtimeSinceStartup(args=0)
+  64  Stfld               379  campo jZbz6nw
+  65  code#42               7  
+  66  code#89               0  
+  67  code#160              0  
+  68  Ldthis                0  
+  69  Stfld               126  campo zKS8K9S
+  70  code#42               2  
+  71  code#89               0  
+  72  Ret                   0  
+=== metodo 172
+metodo 172: 111 instrucciones
+   0  code#57          262147  
+   1  Ldfld               134  campo B6ZkpFTdfHb
+   2  Stloc                 0  
+   3  Ldloc                 0  
+   4  code#114              2  
+   5  Ret                   0  
+   6  Ldloc                 0  
+   7  CallExtern        65596  UnityEngine.Networking.UnityWebRequest::get_isDone(args=0)
+   8  code#114             41  
+   9  CallExtern           71  UnityEngine.Time::get_realtimeSinceStartup(args=0)
+  10  Ldfld               198  campo KCz2qNw
+  11  code#96               0  
+  12  Ldc_R4       1101004800  f32=20
+  13  code#78              25  
+  14  Ldloc                 0  
+  15  CallExtern        65660  UnityEngine.Networking.UnityWebRequest::Dispose(args=0)
+  16  code#42               5  
+  17  code#89               0  
+  18  code#160              0  
+  19  code#42               2  
+  20  code#89               0  
+  21  Ldthis                0  
+  22  Stfld               134  campo B6ZkpFTdfHb
+  23  Ldc_I4                0  
+  24  Stfld               675  campo fnfXGGn4
+  25  Ldc_I4       1725383118  
+  26  Ldfld               548  campo ePIjqzK7eXlFI
+  27  code#121              0  
+  28  Ldc_I4      -1725381144  
+  29  code#121              0  
+  30  Ldc_I4       1725383118  
+  31  Ldfld               548  campo ePIjqzK7eXlFI
+  32  code#121              0  
+  33  Ldc_I4      -1725381144  
+  34  code#34               0  
+  35  code#174              0  
+  36  Ldsfld            65614  System.Single slot 78
+  37  Ldsfld            65773  System.Single slot 237
+  38  Ldfld               202  campo JDDGgDcu7TY
+  39  Ldfld               202  campo JDDGgDcu7TY
+  40  code#35               0  
+  41  code#34               0  
+  42  Ldc_I4       1218961639  
+  43  code#141              5  
+  44  Ldfld               202  campo JDDGgDcu7TY
+  45  Ldc_I4       1218961639  
+  46  code#147              0  
+  47  Stfld               202  campo JDDGgDcu7TY
+  48  Ret                   0  
+  49  Ldfld               675  campo fnfXGGn4
+  50  Stloc                 1  
+  51  Ldthis                0  
+  52  Stloc                 2  
+  53  Ldthis                0  
+  54  Stloc                 3  
+  55  Ldloc                 0  
+  56  CallExtern        65775  UnityEngine.Networking.UnityWebRequest::get_error(args=0)
+  57  Stloc                 3  
+  58  Ldloc                 0  
+  59  CallExtern        65750  UnityEngine.Networking.UnityWebRequest::get_downloadHandler(args=0)
+  60  Brfalse               5  
+  61  Ldloc                 0  
+  62  CallExtern        65750  UnityEngine.Networking.UnityWebRequest::get_downloadHandler(args=0)
+  63  CallExtern        65738  UnityEngine.Networking.DownloadHandler::get_text(args=0)
+  64  Stloc                 2  
+  65  code#42               5  
+  66  code#89               0  
+  67  code#160              0  
+  68  code#42               2  
+  69  code#89               0  
+  70  Ldloc                 0  
+  71  CallExtern        65660  UnityEngine.Networking.UnityWebRequest::Dispose(args=0)
+  72  code#42               5  
+  73  code#89               0  
+  74  code#160              0  
+  75  code#42               2  
+  76  code#89               0  
+  77  Ldthis                0  
+  78  Stfld               134  campo B6ZkpFTdfHb
+  79  Ldc_I4                0  
+  80  Stfld               675  campo fnfXGGn4
+  81  Ldloc                 3  
+  82  CallExtern        65585  System.String::IsNullOrEmpty(args=1)
+  83  Brfalse               4  
+  84  Ldloc                 2  
+  85  CallExtern        65585  System.String::IsNullOrEmpty(args=1)
+  86  Brfalse              21  
+  87  Ldc_I4       -771265989  
+  88  Ldfld               548  campo ePIjqzK7eXlFI
+  89  code#121              0  
+  90  Ldc_I4       -741604299  
+  91  code#96               0  
+  92  Ldc_I4        -29661885  
+  93  code#147              0  
+  94  Ldsfld            65614  System.Single slot 78
+  95  Ldsfld            65773  System.Single slot 237
+  96  Ldfld               202  campo JDDGgDcu7TY
+  97  Ldfld               202  campo JDDGgDcu7TY
+  98  code#35               0  
+  99  code#34               0  
+ 100  Ldc_I4         28432167  
+ 101  code#141              5  
+ 102  Ldfld               202  campo JDDGgDcu7TY
+ 103  Ldc_I4         28432167  
+ 104  code#147              0  
+ 105  Stfld               202  campo JDDGgDcu7TY
+ 106  Ret                   0  
+ 107  Ldloc                 2  
+ 108  Ldloc                 1  
+ 109  Ldsfld           131117  System.Void slot 45
+ 110  Ret                   0  
+=== metodo 251
+metodo 251: 148 instrucciones
+   0  code#57          327682  
+   1  Ldfld               492  campo ftrst474
+   2  Brfalse             129  
+   3  Ldfld               492  campo ftrst474
+   4  Stloc                 0  
+   5  Ldloc                 0  
+   6  CallExtern        65596  UnityEngine.Networking.UnityWebRequest::get_isDone(args=0)
+   7  code#114             19  
+   8  CallExtern           71  UnityEngine.Time::get_realtimeSinceStartup(args=0)
+   9  Ldfld               319  campo hMgJcvjfWb
+  10  code#96               0  
+  11  Ldc_R4       1103626240  f32=25
+  12  code#78               2  
+  13  Ldsfld              258  IFix.ILFixInterfaceBridge slot 258
+  14  Ldfld               202  campo JDDGgDcu7TY
+  15  Ldfld               202  campo JDDGgDcu7TY
+  16  code#35               0  
+  17  code#34               0  
+  18  Ldc_I4       1758437305  
+  19  code#141              5  
+  20  Ldfld               202  campo JDDGgDcu7TY
+  21  Ldc_I4       1758437305  
+  22  code#147              0  
+  23  Stfld               202  campo JDDGgDcu7TY
+  24  code#42             123  
+  25  code#89               0  
+  26  Ldloc                 0  
+  27  CallExtern        65775  UnityEngine.Networking.UnityWebRequest::get_error(args=0)
+  28  Stloc                 1  
+  29  Ldthis                0  
+  30  Stloc                 2  
+  31  Ldloc                 1  
+  32  CallExtern        65585  System.String::IsNullOrEmpty(args=1)
+  33  Brfalse               4  
+  34  Ldloc                 0  
+  35  CallExtern        65630  UnityEngine.Networking.DownloadHandlerAudioClip::GetContent(args=1)
+  36  Stloc                 2  
+  37  code#42               5  
+  38  code#89               0  
+  39  code#160              0  
+  40  code#42               2  
+  41  code#89               0  
+  42  Ldthis                0  
+  43  Stfld               492  campo ftrst474
+  44  Ldloc                 0  
+  45  CallExtern        65660  UnityEngine.Networking.UnityWebRequest::Dispose(args=0)
+  46  code#42               5  
+  47  code#89               0  
+  48  code#160              0  
+  49  code#42               2  
+  50  code#89               0  
+  51  Ldloc                 1  
+  52  CallExtern        65585  System.String::IsNullOrEmpty(args=1)
+  53  Brfalse               5  
+  54  Ldloc                 2  
+  55  Ldthis                0  
+  56  CallExtern       131165  UnityEngine.Object::op_Equality(args=2)
+  57  Brfalse              15  
+  58  Ldthis                0  
+  59  Stfld               253  campo Rb47JPv
+  60  Ldfld               202  campo JDDGgDcu7TY
+  61  Ldfld               202  campo JDDGgDcu7TY
+  62  code#35               0  
+  63  code#34               0  
+  64  Ldc_I4        409127018  
+  65  code#141              5  
+  66  Ldfld               202  campo JDDGgDcu7TY
+  67  Ldc_I4        409127018  
+  68  code#147              0  
+  69  Stfld               202  campo JDDGgDcu7TY
+  70  code#42              77  
+  71  code#89               0  
+  72  Ldloc                 2  
+  73  Stfld               253  campo Rb47JPv
+  74  Ldc_I4      -1081977010  
+  75  Ldfld               548  campo ePIjqzK7eXlFI
+  76  code#121              0  
+  77  Ldc_I4       1015924018  
+  78  code#96               0  
+  79  Ldc_I4      -2097900088  
+  80  code#147              0  
+  81  Ldsfld            65614  System.Single slot 78
+  82  code#105          65636  
+  83  Stloc                 3  
+  84  Ldloc                 3  
+  85  CallExtern        65590  UnityEngine.Object::DontDestroyOnLoad(args=1)
+  86  Ldloc                 3  
+  87  code#124             88  
+  88  code#89               0  
+  89  CallExtern       131212  UnityEngine.GameObject::AddComponent(args=1)
+  90  code#142             88  
+  91  Stloc                 4  
+  92  Ldloc                 4  
+  93  Ldthis                0  
+  94  CallExtern       131165  UnityEngine.Object::op_Equality(args=2)
+  95  Brfalse              15  
+  96  Ldloc                 3  
+  97  CallExtern        65603  UnityEngine.Object::Destroy(args=1)
+  98  Ldfld               202  campo JDDGgDcu7TY
+  99  Ldfld               202  campo JDDGgDcu7TY
+ 100  code#35               0  
+ 101  code#34               0  
+ 102  Ldc_I4       1535396724  
+ 103  code#141              5  
+ 104  Ldfld               202  campo JDDGgDcu7TY
+ 105  Ldc_I4       1535396724  
+ 106  code#147              0  
+ 107  Stfld               202  campo JDDGgDcu7TY
+ 108  code#42              39  
+ 109  code#89               0  
+ 110  Ldloc                 4  
+ 111  Ldloc                 2  
+ 112  CallExtern       131092  UnityEngine.AudioSource::set_clip(args=1)
+ 113  Ldloc                 4  
+ 114  Ldc_I4                0  
+ 115  CallExtern       131220  UnityEngine.AudioSource::set_loop(args=1)
+ 116  Ldloc                 4  
+ 117  Ldc_I4                0  
+ 118  CallExtern       131233  UnityEngine.AudioSource::set_playOnAwake(args=1)
+ 119  Ldloc                 4  
+ 120  Ldfld                51  campo vGcC2HZM1DN
+ 121  CallExtern       131213  UnityEngine.AudioSource::set_volume(args=1)
+ 122  Ldloc                 4  
+ 123  Ldc_R4                0  f32=0
+ 124  CallExtern       131144  UnityEngine.AudioSource::set_spatialBlend(args=1)
+ 125  Ldloc                 4  
+ 126  CallExtern        65730  UnityEngine.AudioSource::Play(args=0)
+ 127  Ldloc                 3  
+ 128  Stfld               252  campo nTj5PzNv5pF
+ 129  Ldloc                 4  
+ 130  Stfld               355  campo DP4FhCrZxFB
+ 131  Ldfld               355  campo DP4FhCrZxFB
+ 132  Ldthis                0  
+ 133  CallExtern       131242  UnityEngine.Object::op_Inequality(args=2)
+ 134  Brfalse               8  
+ 135  Ldfld               355  campo DP4FhCrZxFB
+ 136  CallExtern        65586  UnityEngine.AudioSource::get_isPlaying(args=0)
+ 137  Brfalse               4  
+ 138  CallExtern           71  UnityEngine.Time::get_realtimeSinceStartup(args=0)
+ 139  Ldfld               186  campo BdDPfkDXQ
+ 140  code#137              2  
+ 141  Ldsfld              258  IFix.ILFixInterfaceBridge slot 258
+ 142  code#42               5  
+ 143  code#89               0  
+ 144  code#160              0  
+ 145  code#42               2  
+ 146  code#89               0  
+ 147  Ret                   0  
