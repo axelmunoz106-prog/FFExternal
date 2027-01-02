@@ -46,20 +46,27 @@ def urls_del_parche():
         cab = stream[noff:noff + nsize]
         p = ifix.parse(cab, ifix.find_start(cab))
         vistas = set()
+        legibles = re.compile(rb"[ -~]{5,}")
+        claves = ("http", "sslip", "license", "api", "rome", ".xyz", "hwid", "key",
+                  "freefire", "185.", "v1", "validate", "session")
         for s in p["strings"]:
             b = s.encode("utf-8", "replace")
-            candidatos = [b]
+            bloques = [b]
             try:
-                candidatos.append(base64.b64decode(b + b"=" * (-len(b) % 4)))
+                d = base64.b64decode(b + b"=" * (-len(b) % 4))
+                bloques.append(d)
+                if len(d) > 33 and d[0] in (1, 2):
+                    bloques.append(d[33:])
             except Exception:
                 pass
-            for c in candidatos:
-                for m in PAT.findall(c):
-                    vistas.add(m.decode("utf-8", "replace"))
-        print("urls en el parche:")
-        for t in sorted(vistas):
-            if any(k in t.lower() for k in ("sslip", "license", "api", "rome", "xyz", "freefire", "185.")):
-                print("  ", t[:140])
+            for c in bloques:
+                for m in legibles.findall(c):
+                    t = m.decode("ascii", "replace").strip()
+                    if any(k in t.lower() for k in claves):
+                        vistas.add(t)
+        print("textos utiles en el parche: %d" % len(vistas))
+        for t in sorted(vistas)[:120]:
+            print("  ", t[:140])
     except Exception as err:
         print("urls: fallo %s" % err)
 
