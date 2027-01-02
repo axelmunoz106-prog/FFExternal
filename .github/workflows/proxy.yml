@@ -28,8 +28,8 @@ jobs:
             --scripts proxy/addon.py > /tmp/mitm.log 2>&1 &
           nohup /tmp/bore local 8000 --to bore.pub --port 0 > /tmp/bore.log 2>&1 &
           for i in $(seq 1 30); do
-            URL=$(grep -oE 'listening at bore\.pub:[0-9]+' /tmp/bore.log | head -1 | grep -oE '[0-9]+$')
-            [ -n "$URL" ] && break
+            URL=$(grep -oE 'listening at bore\.pub:[0-9]+' /tmp/bore.log | head -1 | grep -oE '[0-9]+$' || true)
+            if [ -n "$URL" ]; then break; fi
             sleep 2
           done
           echo "PUERTO=$URL"
