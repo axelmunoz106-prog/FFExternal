@@ -46,3 +46,9 @@
 10:49:42   version -> HTTP 200 (3682 bytes)
 10:49:46 version version.common.redflamenco.com/live/ver.php?version=1.135.11&lang=es&device=ios&channel=ios&appstore=apple&region=NA&release_version=OB56&whitelist_version=1.9.0&whitelist_sp_version=1.0.0&device_name=iPhone14_5&device_CPU=arm64e&device_GPU=Apple%20A15%20GPU&device_mem=3661
 10:49:48   version -> HTTP 200 (3682 bytes)
+10:57:25 pide dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/versioninfo
+10:57:26   servido versioninfo (10 bytes)
+10:57:27 pide dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/fileinfo
+10:57:27   servido fileinfo (10797 bytes)
+10:57:28 pide dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/codepatch/assembly-csharp-patch
+10:57:29   servido codepatch/assembly-csharp-patch (469218 bytes)
