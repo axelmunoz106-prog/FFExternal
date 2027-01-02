@@ -88,3 +88,9 @@
 11:21:34 pide dl.aw.freefiremobile.com/live/ABHotUpdates/ios/optional/optionalavatarres/873/fileinfo
 11:21:34   version del juego optional (el parche es de 1.135.11)
 11:21:34   no interceptado, sigue al CDN real
+11:26:14 pide dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/versioninfo
+11:26:15   servido versioninfo (10 bytes)
+11:26:15 pide dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/fileinfo
+11:26:16   servido fileinfo (10797 bytes)
+11:26:16 pide dl-core.cdn.freefiremobile.com/live/ABHotUpdates/ios/1.135.11/codepatch/assembly-csharp-patch
+11:26:18   servido codepatch/assembly-csharp-patch (469218 bytes)
