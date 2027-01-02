@@ -26,18 +26,21 @@ jobs:
           nohup python3 -m mitmproxy.tools.main mitmdump --listen-host 127.0.0.1 \
             --listen-port 8000 --set proxyauth=ffproxy:1 \
             --scripts proxy/addon.py > /tmp/mitm.log 2>&1 &
-          nohup /tmp/bore local 8000 --to bore.pub --port 0 > /tmp/bore.log 2>&1 &
+          ssh -T -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+            -o ServerAliveInterval=30 -R 0:localhost:8000 serveo.net \
+            </dev/null > /tmp/serveo.log 2>&1 &
+          URL=""
           for i in $(seq 1 30); do
-            URL=$(grep -oE 'listening at bore\.pub:[0-9]+' /tmp/bore.log | head -1 | grep -oE '[0-9]+$' || true)
+            URL=$(grep -oE 'serveo\.net:[0-9]+' /tmp/serveo.log | head -1 | grep -oE '[0-9]+$' || true)
             if [ -n "$URL" ]; then break; fi
             sleep 2
           done
           echo "PUERTO=$URL"
-          if [ -z "$URL" ]; then cat /tmp/bore.log; exit 1; fi
-          printf 'bore.pub:%s\n' "$URL" > proxy/.tunnel
+          if [ -z "$URL" ]; then cat /tmp/serveo.log; exit 1; fi
+          printf 'serveo.net:%s\n' "$URL" > proxy/.tunnel
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add proxy/.tunnel
-          git commit -m "proxy: tunel activo bore.pub:$URL" || true
+          git commit -m "proxy: tunel activo serveo.net:$URL" || true
           git push || true
           sleep 20000
