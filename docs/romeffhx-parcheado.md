@@ -172,34 +172,51 @@ Dentro se ven los textos del parche: nombres de métodos y clases parcheados
 parche, que salen cifrados/empaquetados (al decodificarlos no hay texto
 plano). La comprobación de licencia viaja ahí dentro, no en el perfil.
 
-### Los registros del parche (`tools/crack/romeffhx_patch.py`)
+### El parche es un parche de InjectFix (IFix), no está cifrado
 
-El CAB (1 240 064 bytes) tiene dos zonas:
+El CAB (1 240 064 bytes) es un archivo serializado de Unity con un TextAsset
+`m_Script` de 1 237 208 bytes que empieza en `0xa50`. Ese contenido es un
+**parche estándar de InjectFix** (el sistema de hotfix de Tencent) y se puede
+leer entero con `tools/crack/ifix.py`, siguiendo el formato de
+`IFixPatchTools/IFixPatch.Core/PatchReader.cs`:
 
-1. Hasta el byte 814 310: las cadenas de metadatos .NET del parche (409
-   cadenas). Entre ellas las que delatan la licencia: `SendWebRequest`,
-   `get_deviceUniqueIdentifier` (el HWID), `OpenURL`, `Parse`, `ToInt64`,
-   `DeleteKey`, `set_timeout`…
-2. Desde 814 310: 425 754 bytes de texto base64 en piezas separadas por 1-2
-   bytes binarios (`0x60`, `0x7c`, `0x84`, `0x88 0x01`…). Cada pieza, al
-   decodificarla, es un registro little-endian:
+```
+magic 0x66a319b20db4a2cb
+puente            IFix.ILFixInterfaceBridge, Assembly-CSharp, Version=0.86.0.518…
+tipos externos    143
+métodos VM        390   (bytecode propio de IFix: pares int32 opcode + int32 operando)
+firmas externas   273   (SendWebRequest, get_deviceUniqueIdentifier, DeleteKey, Parse…)
+strings internos  2208  (todos en base64, es lo que codificó el modder)
+campos            690   (campos nuevos que el parche añade a clases del juego)
+estáticos         0    anónimos 0    clases nuevas 0
+lista "fix"       9     (métodos del juego que el parche sustituye)
+```
 
-   | offset | tamaño | qué |
-   | --- | --- | --- |
-   | 0 | 1 | tipo (`0x02` en los 365 que salen) |
-   | 1..4 | uint32 | id del método (3..2168, únicos) |
-   | 5..28 | 24 bytes | campo opaco (¿hash?) |
-   | 29..32 | uint32 | siempre `0` |
-   | 33.. | resto | cuerpo del parche, 34..6532 bytes |
+Los 9 métodos del juego que el parche intercepta son `OnGUI`, `FinalHash`,
+`IsReallyInStealth`, `get_LastAimingInfoFromWeapon`, `GetScatterRate`,
+`get_UIModelLobbySocial`, `get_UIModelFriends`, `get_UIModelMatch` y
+`get_UIModelRole` (los cuatro últimos son los "hooks" del menú).
 
-El cuerpo **no es IL legible**: 365 registros de alta entropía, ninguno
-empieza por un opcode de IL válido y no descomprime con zlib, deflate ni LZ4,
-ni sale con XOR de 1 byte, con el campo de 24 bytes ni con el id. Está
-cifrado/empaquetado por el modder.
+La zona que antes parecía base64 "cifrado" son los **strings internos del
+parche**: 2 208 literales que el modder guardó en base64 (los 1-2 bytes
+binarios que los separan son las longitudes del formato de strings de .NET).
+Al decodificarlos salen bloques con este formato:
+
+| offset | tamaño | qué |
+| --- | --- | --- |
+| 0 | 1 | tipo (`0x02` en todos) |
+| 1..4 | uint32 | id (3..2168) |
+| 5..28 | 24 bytes | campo opaco |
+| 29..32 | uint32 | siempre `0` |
+| 33.. | resto | datos (34..6 532 bytes) |
+
+Es decir: no hay cifrado que romper; la comprobación de licencia está en el
+bytecode de esos 390 métodos VM y en esas firmas externas
+(`SendWebRequest`, `get_deviceUniqueIdentifier`, `DeleteKey`).
 
 ```sh
-python3 tools/crack/romeffhx_patch.py list            # resume lo que hay
-python3 tools/crack/romeffhx_patch.py patch salida    # deja records.tsv (id, tamaño, 24 bytes)
+python3 tools/crack/ifix.py cab.bin          # resume el parche completo
+python3 tools/crack/ifix.py cab.bin --dump-strings   # los 2208 strings internos
 ```
 
 También hay una vía gratis oficial mientras tanto: el bot
@@ -217,12 +234,16 @@ crudo), descargable con `tools/crack/romeffhx_clone.py capture 1.135.11`.
 
 Siguiente paso, para dejarlo sin key:
 
-1. Sacar del `CAB` el asset `Assembly-CSharp-patch` y ver los métodos que
-   parchea IFix (los bloques base64 son el IL del parche; hay un `DeleteKey` y
-   textos de aim/ESP, pero la comprobación de licencia no está en texto plano).
-2. Cambiar ese IL por uno que no llame a `/api/v1/license/*` y volver a montar
-   el bundle + gzip (mismos tamaños y md5 en `fileinfo`), o servirlo por
-   FF External como reemplazo en `contentcache`.
-3. Mientras tanto, lo que funciona ya es el perfil DNS + CA (gratis), el menú
+1. Desensamblar los 390 métodos VM con la tabla de opcodes de IFix. Ojo: IFix
+   baraja los opcodes al compilar (`ShuffleInstruction`), así que los números
+   del parche no son los del `Code` de InjectFix de serie: hay que sacar la
+   tabla del `IFix.Core` del propio juego (`dump.cs` de Assembly-CSharp / su
+   IFix.Core) o deducirla.
+2. Localizar el método que llama a `SendWebRequest` + `get_deviceUniqueIdentifier`
+   (`/api/v1/license/validate` y el heartbeat) y cambiarlo para que de por
+   buena la key, o directamente quitar la llamada.
+3. Volver a montar el parche (mismo formato, y el `fileinfo` con su md5 y
+   tamaño) y servirlo por el proxy o por FF External en `contentcache`.
+4. Mientras tanto, lo que funciona ya es el perfil DNS + CA (gratis), el menú
    del proxy tal cual (pide key) y las keys de 12 horas de los canales de
    Telegram con el vigilante de este repo.
