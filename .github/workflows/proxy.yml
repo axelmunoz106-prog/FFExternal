@@ -6,9 +6,15 @@ on:
     paths:
       - proxy/**
       - .github/workflows/proxy.yml
+  schedule:
+    - cron: "17 */5 * * *"
 
 permissions:
   contents: write
+
+concurrency:
+  group: proxy
+  cancel-in-progress: true
 
 jobs:
   tunnel:
@@ -16,31 +22,62 @@ jobs:
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
-      - name: Instalar mitmproxy y bore
+
+      - name: Instalar mitmproxy, xray y ngrok
         run: |
           python3 -m pip install --quiet mitmproxy
-          curl -sSL -o /tmp/bore.tgz https://github.com/ekzhang/bore/releases/download/v0.6.0/bore-v0.6.0-x86_64-unknown-linux-musl.tar.gz
-          tar -xzf /tmp/bore.tgz -C /tmp
-      - name: Arrancar proxy y tunel
+          curl -sSL -o /tmp/xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          unzip -q -o /tmp/xray.zip -d /tmp/xray
+          curl -sSL -o /tmp/ngrok.tgz https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz
+          tar -xzf /tmp/ngrok.tgz -C /tmp
+          /tmp/xray/xray version | head -1
+          /tmp/ngrok version
+
+      - name: CA fija y perfil .mobileconfig
         run: |
-          nohup python3 -m mitmproxy.tools.main mitmdump --listen-host 127.0.0.1 \
-            --listen-port 8000 --set proxyauth=ffproxy:1 \
-            --scripts proxy/addon.py > /tmp/mitm.log 2>&1 &
-          ssh -T -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
-            -o ServerAliveInterval=30 -R 0:localhost:8000 serveo.net \
-            </dev/null > /tmp/serveo.log 2>&1 &
-          URL=""
-          for i in $(seq 1 30); do
-            URL=$(grep -oE 'serveo\.net:[0-9]+' /tmp/serveo.log | head -1 | grep -oE '[0-9]+$' || true)
-            if [ -n "$URL" ]; then break; fi
-            sleep 2
-          done
-          echo "PUERTO=$URL"
-          if [ -z "$URL" ]; then cat /tmp/serveo.log; exit 1; fi
-          printf 'serveo.net:%s\n' "$URL" > proxy/.tunnel
+          mkdir -p proxy/ca
+          if [ ! -f proxy/ca/mitmproxy-ca.pem ]; then
+            timeout 15 python3 -m mitmproxy.tools.main mitmdump --listen-port 8099 \
+              --set cadir="$PWD/proxy/ca" > /tmp/ca.log 2>&1 || true
+          fi
+          ls -l proxy/ca
+          python3 proxy/make_profile.py
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add proxy/.tunnel
-          git commit -m "proxy: tunel activo serveo.net:$URL" || true
-          git push || true
+          git add proxy/ca proxy/ca.mobileconfig
+          if ! git diff --cached --quiet; then
+            git commit -m "proxy: CA fija y perfil para el iPhone"
+            git push || true
+          fi
+
+      - name: Arrancar proxy, xray y ngrok
+        env:
+          NGROK_TOKEN: ${{ secrets.NGROK_TOKEN }}
+        run: |
+          if [ -z "$NGROK_TOKEN" ]; then echo "falta el secret NGROK_TOKEN"; exit 1; fi
+          nohup python3 -m mitmproxy.tools.main mitmdump --listen-host 127.0.0.1 --listen-port 8000 \
+            --set proxyauth=ffproxy:1 --set block_global=false \
+            --set cadir="$PWD/proxy/ca" --scripts proxy/addon.py > /tmp/mitm.log 2>&1 &
+          nohup /tmp/xray/xray run -c proxy/xray-server.json > /tmp/xray.log 2>&1 &
+          nohup /tmp/ngrok http 8081 --authtoken "$NGROK_TOKEN" --log stdout --log-format logfmt > /tmp/ngrok.log 2>&1 &
+          DOMINIO=""
+          for i in $(seq 1 30); do
+            URL=$(curl -s http://127.0.0.1:4040/api/tunnels | python3 -c "import sys,json;d=json.load(sys.stdin);t=d.get('tunnels') or [];print(t[0]['public_url'] if t else '')" 2>/dev/null || true)
+            if [ -n "$URL" ]; then DOMINIO=$(printf '%s' "$URL" | sed -E 's#^https?://##'); break; fi
+            sleep 2
+          done
+          echo "DOMINIO=$DOMINIO"
+          if [ -z "$DOMINIO" ]; then
+            echo "--- ngrok"; cat /tmp/ngrok.log
+            echo "--- xray"; cat /tmp/xray.log
+            echo "--- mitm"; tail -30 /tmp/mitm.log
+            exit 1
+          fi
+          echo "prueba https://$DOMINIO/ -> $(curl -s -o /dev/null -w '%{http_code}' https://$DOMINIO/)"
+          printf '%s\n' "$DOMINIO" > proxy/.domain
+          git add proxy/.domain
+          if ! git diff --cached --quiet; then
+            git commit -m "proxy: dominio ngrok $DOMINIO"
+            git push || true
+          fi
           sleep 20000

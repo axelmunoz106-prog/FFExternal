@@ -69,6 +69,9 @@ def get(name):
 
 
 def mobileconfig():
+    fijo = Path(__file__).resolve().parent / "ca.mobileconfig"
+    if fijo.exists():
+        return fijo.read_bytes()
     ca = Path(os.path.expanduser("~/.mitmproxy/mitmproxy-ca-cert.pem"))
     if not ca.exists():
         return None
@@ -98,7 +101,7 @@ def mobileconfig():
 def request(flow: http.HTTPFlow):
     host = flow.request.pretty_host
     path = flow.request.path
-    if path.startswith("/ca"):
+    if path.split("?")[0].rstrip("/").endswith("/ca"):
         mc = mobileconfig()
         if mc:
             flow.response = http.Response.make(200, mc, {"Content-Type": "application/x-apple-aspen-config"})

@@ -1,0 +1,48 @@
+{
+  "log": {
+    "loglevel": "warning"
+  },
+  "inbounds": [
+    {
+      "listen": "127.0.0.1",
+      "port": 8081,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "3f9d2c4a-8b71-4e62-9a15-c2d7e6b40f88",
+            "flow": ""
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "none",
+        "wsSettings": {
+          "path": "/ffws"
+        }
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "mitm",
+      "protocol": "http",
+      "settings": {
+        "servers": [
+          {
+            "address": "127.0.0.1",
+            "port": 8000,
+            "users": [
+              {
+                "user": "ffproxy",
+                "pass": "1"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
