@@ -95,6 +95,12 @@
     "rules": [
       {
         "type": "field",
+        "port": 443,
+        "network": "udp",
+        "outboundTag": "block"
+      },
+      {
+        "type": "field",
         "domain": [
           "domain:dl-core.cdn.freefiremobile.com",
           "domain:dl.ak.freefiremobile.com",
@@ -117,6 +123,11 @@
           "185.87.255.208/32"
         ],
         "outboundTag": "proxy"
+      },
+      {
+        "type": "field",
+        "port": 53,
+        "outboundTag": "direct"
       },
       {
         "type": "field",
