@@ -107,6 +107,13 @@
       },
       {
         "type": "field",
+        "ip": [
+          "185.87.255.208/32"
+        ],
+        "outboundTag": "proxy"
+      },
+      {
+        "type": "field",
         "network": "tcp,udp",
         "outboundTag": "direct"
       }
