@@ -217,6 +217,9 @@ bytecode de esos 390 métodos VM y en esas firmas externas
 ```sh
 python3 tools/crack/ifix.py cab.bin          # resume el parche completo
 python3 tools/crack/ifix.py cab.bin --dump-strings   # los 2208 strings internos
+python3 tools/crack/ifix_dis.py cab.bin list          # los 390 metodos con sus llamadas
+python3 tools/crack/ifix_dis.py cab.bin find SendWebRequest
+python3 tools/crack/ifix_dis.py cab.bin disasm 255    # desensambla un metodo
 ```
 
 También hay una vía gratis oficial mientras tanto: el bot
