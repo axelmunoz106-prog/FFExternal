@@ -33,7 +33,7 @@ jobs:
           )
           echo "MITMDUMP=$MITMDUMP" >> "$GITHUB_ENV"
           "$MITMDUMP" --version
-          curl -sSL -o /tmp/xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          curl -sSL -o /tmp/xray.zip https://github.com/XTLS/Xray-core/releases/download/v24.11.30/Xray-linux-64.zip
           unzip -q -o /tmp/xray.zip -d /tmp/xray
           curl -sSL -o /tmp/ngrok.tgz https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz
           tar -xzf /tmp/ngrok.tgz -C /tmp
