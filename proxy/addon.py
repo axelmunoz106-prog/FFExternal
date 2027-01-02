@@ -123,11 +123,16 @@ def request(flow: http.HTTPFlow):
         if mc:
             flow.response = http.Response.make(200, mc, {"Content-Type": "application/x-apple-aspen-config"})
             return
-    if host in HOSTS and "/ABHotUpdates/" in path:
+    if "ABHotUpdates" in path:
         log("pide %s%s" % (host, path))
         name = None
-        if path.startswith("/live/ABHotUpdates/ios/%s/" % VER):
-            name = path.split("/%s/" % VER, 1)[1]
+        p0 = path.split("?")[0]
+        if p0.startswith("/live/ABHotUpdates/ios/"):
+            resto = p0.split("/live/ABHotUpdates/ios/", 1)[1]
+            if "/" in resto:
+                ver_pedida, name = resto.split("/", 1)
+                if ver_pedida != VER:
+                    log("  version del juego %s (el parche es de %s)" % (ver_pedida, VER))
         if name in FILES:
             body = get(name)
             if body is not None:
